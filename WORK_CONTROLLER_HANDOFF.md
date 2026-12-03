@@ -309,53 +309,21 @@ P3.4 is **CLOSED**.
 
 ---
 
-## 9. CURRENT STATE WHEN THIS HANDOFF WAS WRITTEN
+## 9. CURRENT STATE — reconciled 03.12.2026
 
-**CURRENT WORK:** Issue #36 — P3.6b Radiator proof object.
+- Merged baseline: P3.5a+b + Desktop D1 via PR #33; P3.6a via PR #35.
+- Current work: Issue #36 / PR #37 / `feat/p3-6b-radiator-proof`.
+- P3.6b Radiator is implemented and previously accepted; **NOT MERGED**.
+- Accepted product candidate `2190788e284c0e16feb55ae84aa27248b4e829c3`; recorded CI `39630448933` and 42-screen artifact `12358977237` passed.
+- Restart reconciliation changes only continuity documents; verify no source/test/config difference from that accepted product candidate.
+- Product scope remains numeric Radiator authoring, stable IDs, overlap/resize/persistence safety, procedural render, exact selection, Work/Client boundary and host-wall cutaway.
+- No drag/snap, service/pricing expansion, P3.7, Mobile Work redesign or DB work.
 
-Status:
-**VERIFIED / NOT MERGED / FINAL MERGE GATE.**
+## 10. CURRENT NEXT — OWNER MERGE GATE
 
-PR #37:
-- DRAFT / NOT MERGED;
-- branch `feat/p3-6b-radiator-proof`;
-- accepted pre-sync head `b284a8c5f72d6f312a97eb09f48fe1c945c75ff5`;
-- CI `39629703589`: SUCCESS;
-- 20/20 test files / 204/204 tests PASS;
-- typecheck/build/full browser acceptance PASS;
-- final visual artifact `12359065544`: 42 screenshots, PASS.
-
-P3.6b verified:
-- Radiator numeric Work authoring;
-- stable IDs + stable human labels;
-- wall-hosted host-local placement/dimensions;
-- lock/unlock/duplicate/delete;
-- opening/radiator + radiator/radiator overlap safety;
-- object-aware room resize;
-- Save/Open radiator invariants;
-- procedural 3D radiator;
-- exact object raycast/select/highlight;
-- Work object focus;
-- Client read-only object selection;
-- host-wall cutaway behavior;
-- P3.6a persistence/history path;
-- no fake service/pricing.
-
-No DB/migration/service-family/P3.7/Mobile redesign scope.
-
----
-
-## 10. CURRENT NEXT — FINAL REFRESH + OWNER MERGE GATE
-
-1. merge only latest continuity docs from `main` into PR #37;
-2. prove product/source diff is unchanged;
-3. rerun full exact-head CI/browser acceptance;
-4. record exact final head;
-5. **STOP for explicit Owner merge command.**
-
-Do not start P3.6c.
-
----
+Verify the actual current PR #37 head, diff and checks; ask for explicit `merge PR #37` or a bounded correction. The older documentation-refresh/rerun instruction already completed in October.
+The Owner's 03.12 instruction resumes both projects; it does not authorize merge. Do not begin P3.6c automatically.
+Current fresh check evidence belongs in Issue #36 / PR #37.
 
 ## 11. AUTHORITY / GUARDRAILS
 
