@@ -2,7 +2,7 @@
 
 **Role:** single official current-state document.  
 **Start here first:** `START_HERE.md`  
-**Current Work Issue:** #38 — P3.6c precise radiator movement — **WORKING / OWNER-APPROVED / NOT MERGED**.
+**Current Work Issue:** #38 — P3.6c precise radiator movement — **LOCAL PASS / NOT MERGED / FINAL CI + OWNER MERGE GATE**.
 
 This file answers only: **where the project is now, what is active, what can affect the next work, and what is NEXT.**  
 Detailed execution history belongs to Git, merged PRs and closed Issues.
@@ -16,7 +16,7 @@ Detailed execution history belongs to Git, merged PRs and closed Issues.
 - Latest merged product checkpoint: **P3.6b / PR #37**, merge `785a4fb661f88bdf3051afc7c87c3ac3274f07ac` (03.12.2026), explicitly authorized by Owner.
 - P3.6a merged via PR #35; P3.5a+b and Desktop D1 merged via PR #33.
 - Stable branch: `main`. Active branch: `feat/p3-6c-radiator-move`, based on `d2bd65bb8b4d2adb311ba3224cd41a58e38b3a25`.
-- P3.6c implementation is approved; PR/evidence live in Issue #38. No merge authorization.
+- P3.6c candidate: draft PR #39. Exact head/CI/evidence live in Issue #38. No merge authorization.
 - Issue #36 is closed. P3.6c is the only active work checkpoint.
 
 Every new chat must verify actual branch / HEAD / PR / Issue state before changing anything.
@@ -262,11 +262,14 @@ Scope:
 - locked objects cannot move; Client/Preview stays read-only;
 - existing P3.6b validation and P3.6a persistence/history are reused.
 
-Implementation/QA are in progress. Do not infer completion from Owner approval.
+Implemented and locally verified: 21 files / 208 tests, typecheck/build; full repository browser smoke; dedicated real mouse/touch valid/invalid release, no-op tap, Cancel, Escape/touch cancellation, one-step Undo/Redo, Save/Open, lock and Work→Preview checks. Six new movement/invalid/Client screenshots were inspected, mobile first then desktop. Message space is reserved outside the canvas; release clicks cannot accidentally activate a toolbar control after layout changes.
+
+Fresh remote CI must be checked on the current PR head before merge. Exact head/run/artifact evidence belongs in #38/#39. Real physical Owner-device validation is not claimed.
 No new objects/services/pricing, P3.7, Mobile Work redesign, DB/Supabase, production or client diary work.
 
 ## 9. NEXT EXACT STEP
 
-Complete P3.6c technical and rendered mobile-first/touch + desktop QA, review the exact diff, upload the work branch and open a draft PR. Record exact head/CI/visual evidence in Issue #38.
-Stop for explicit Owner merge approval after presenting the verified behavior.
+**Verify current PR #39 HEAD/diff/CI → explicit Owner merge command or bounded correction.**
+Local implementation and browser/visual review are complete. Preserve the accepted behavior; do not repeat implementation. Record exact head/CI evidence in Issue #38.
+Stop for explicit Owner merge approval after the latest checks pass.
 Do not start P3.6d automatically.

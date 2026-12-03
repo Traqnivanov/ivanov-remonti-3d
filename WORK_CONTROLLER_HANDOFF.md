@@ -309,20 +309,21 @@ P3.4 is **CLOSED**.
 
 ---
 
-## 9. CURRENT STATE — P3.6c approved, working
+## 9. CURRENT STATE — P3.6c local PASS / final merge gate
 
 - Stable baseline: `main` at `d2bd65bb8b4d2adb311ba3224cd41a58e38b3a25`.
 - P3.5a+b + Desktop D1 merged via PR #33; P3.6a via #35; P3.6b via #37.
 - P3.6b merge `785a4fb661f88bdf3051afc7c87c3ac3274f07ac`; Issue #36 closed.
 - Owner approved P3.6c proposal on 03.12.2026.
-- Current Work Issue #38; branch `feat/p3-6c-radiator-move`.
+- Current Work Issue #38; draft PR #39; branch `feat/p3-6c-radiator-move`.
 - P3.6c is Work-only explicit drag on the existing wall, live distances, optional 1 cm grid, safe temporary preview, one Undo per valid release, cancellation and Client boundary.
-- Implementation and QA in progress; current exact evidence/PR belong in #38.
+- Implementation complete; local typecheck/build, 208 tests and full browser acceptance passed. Six dedicated mobile/desktop screenshots inspected. Exact current head/CI evidence belongs in #38/#39.
+- No real physical Owner-device acceptance is claimed.
 
 ## 10. CURRENT NEXT — P3.6c verification and merge gate
 
-Complete technical + mobile-first rendered/touch + desktop QA, including Work→Preview/direct Client regression, Save/Open, Undo/Redo, invalid release and cancellation.
-Upload branch, open draft PR, inspect exact final head/diff/CI and present result for explicit Owner merge approval.
+Verify current PR #39 head/diff/CI and present the verified movement behavior for explicit Owner merge approval.
+Local mobile-first touch/desktop, Work→Preview/direct Client, Save/Open, Undo/Redo, invalid release/cancellation and screenshot review are complete. Exact remote evidence belongs in #38. Do not repeat implementation.
 No P3.6d starts automatically.
 
 ## 11. AUTHORITY / GUARDRAILS

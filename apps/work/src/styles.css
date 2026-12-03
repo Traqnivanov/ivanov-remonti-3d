@@ -2258,3 +2258,6 @@ input[type="number"] {
 @media (max-width: 900px) {
   .viewer-wrap.radiator-moving { min-height: min(86svh, 700px); }
 }
+/* Reserve message space so validation never changes the drag projection/layout. */
+.radiator-move-panel p { min-height: 4.2em; }
+.radiator-move-metrics { min-height: 2.8em; }

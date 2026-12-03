@@ -2983,6 +2983,11 @@ async function runP36cRadiatorMoveSmoke(mobile) {
     await radiatorPointer(session,mobile,'down',savedFrom);
     await radiatorPointer(session,mobile,'move',invalid);
     await assertEval(session,'document.querySelector(".radiator-move-panel").dataset.state === "invalid" && document.querySelector("[data-move-message]").textContent.includes("връща")', 'P3.6c: invalid preview has no visible reason');
+    await assertEval(session, `(() => {
+      const p=document.querySelector('.radiator-move-panel').getBoundingClientRect();
+      const c=document.querySelector('#viewer canvas').getBoundingClientRect();
+      return p.top>=c.bottom-1 && p.bottom<=innerHeight+1 && p.right<=innerWidth+1;
+    })()`, 'P3.6c: validation message covers the canvas or clips its controls');
     await saveScreenshot(session,`/tmp/p36c-${label}-invalid.png`);
     await radiatorPointer(session,mobile,'up',invalid);
     await assertEval(session,`Number(document.querySelector('[data-radiator-field=uM]').value)===${savedU} && Number(document.querySelector('[data-radiator-field=vM]').value)===${savedV} && document.querySelector('#projectBarStatus').textContent.includes('Запазено')`, 'P3.6c: invalid release changed project');
