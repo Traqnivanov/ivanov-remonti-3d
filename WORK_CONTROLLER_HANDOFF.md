@@ -309,27 +309,28 @@ P3.4 is **CLOSED**.
 
 ---
 
-## 9. CURRENT STATE — P3.6c local PASS / final merge gate
+## 9. CURRENT STATE — P3.6c merged / closed
 
-- Stable baseline: `main` at `d2bd65bb8b4d2adb311ba3224cd41a58e38b3a25`.
-- P3.5a+b + Desktop D1 merged via PR #33; P3.6a via #35; P3.6b via #37.
-- P3.6b merge `785a4fb661f88bdf3051afc7c87c3ac3274f07ac`; Issue #36 closed.
-- Owner approved P3.6c proposal on 03.12.2026.
-- Current Work Issue #38; draft PR #39; branch `feat/p3-6c-radiator-move`.
-- P3.6c is Work-only explicit drag on the existing wall, live distances, optional 1 cm grid, safe temporary preview, one Undo per valid release, cancellation and Client boundary.
-- Implementation complete; local typecheck/build, 208 tests and full browser acceptance passed. Six dedicated mobile/desktop screenshots inspected. Exact current head/CI evidence belongs in #38/#39.
+- Stable baseline: `main`.
+- P3.5a+b + Desktop D1 merged via PR #33; P3.6a via #35; P3.6b via #37; **P3.6c via PR #39**.
+- P3.6c merge `a725ba81145291e90a11b58c9ab10b834225f2a2` (03.12.2026), explicitly authorized by Owner.
+- Approved head `9bad0bd56db3e198e61659cc50c28537e075e56f`; exact-head CI `47199516774` SUCCESS.
+- 208 tests, typecheck/build and full browser acceptance PASS. Six dedicated mobile-first/desktop screenshots inspected; artifact `15771982090`.
+- Work-only explicit Radiator drag on the existing wall, live distances, optional 1 cm grid, safe temporary preview, one Undo per valid release and cancellation are merged. Client remains read-only.
 - No real physical Owner-device acceptance is claimed.
+- Issues #36 and #38 are closed. No active Current Work Issue or implementation PR.
+- P3.6d has not started.
 
-## 10. CURRENT NEXT — P3.6c verification and merge gate
+## 10. CURRENT NEXT — P3.6d decision checkpoint
 
-Verify current PR #39 head/diff/CI and present the verified movement behavior for explicit Owner merge approval.
-Local mobile-first touch/desktop, Work→Preview/direct Client, Save/Open, Undo/Redo, invalid release/cancellation and screenshot review are complete. Exact remote evidence belongs in #38. Do not repeat implementation.
-No P3.6d starts automatically.
+Audit the planned P3.6d scope/dependencies and present a bounded proposal with Criteria/Uniqueness Check for Owner decision.
+Do not reopen P3.6c or repeat the completed merge gate.
+No P3.6d implementation is authorized automatically by PR #39 merge.
 
 ## 11. AUTHORITY / GUARDRAILS
 
-Owner approved P3.6c implementation and work-branch upload, not merge or production.
-No new objects/service catalog/pricing, P3.7, Mobile Work redesign or Supabase/DB changes.
+Owner authorized PR #39 merge on 03.12.2026; this authorization has been fulfilled.
+No P3.6d implementation, new objects/service catalog/pricing, P3.7, Mobile Work redesign, production or Supabase/DB changes without their applicable approval.
 The client diary belongs to another chat and is outside this Work Controller scope.
 
 ## 12. OWNER CRITERIA — ALWAYS APPLY
