@@ -2,7 +2,7 @@
 
 **Role:** single official current-state document.  
 **Start here first:** `START_HERE.md`  
-**Current Work Issue:** #21 — `[CURRENT WORK] P3.5a+b — Owner product decision gate` — **Desktop D1 is Owner-approved / not merged; P3.5a+b awaits its own explicit Owner product decision.**
+**Current Work Issue:** #36 — P3.6b Radiator proof object — **VERIFIED / NOT MERGED / OWNER MERGE GATE**.
 
 This file answers only: **where the project is now, what is active, what can affect the next work, and what is NEXT.**  
 Detailed execution history belongs to Git, merged PRs and closed Issues.
@@ -13,22 +13,12 @@ Detailed execution history belongs to Git, merged PRs and closed Issues.
 
 - Repo: `Traqnivanov/ivanov-remonti-3d`
 - Stable branch: `main`
-- Latest merged product checkpoint: **P3.4 / PR #20**
-- PR #20 merge commit: `126e9877c425329867cf9963497467091008e1d2`
-- P3.5 dependency:
-  - branch: `feat/p3-5a-wall-finishing`
-  - PR #22: **DRAFT / VERIFIED / NOT MERGED**
-  - actual scope: **P3.5a+b — Wall/Ceiling finishing foundation**
-  - verified head: `cab113478d250c4e74221a6367f883cb5f543881`
-  - CI `36343470472`: **SUCCESS**, 161/161 tests PASS
-- Desktop D1:
-  - D1.1–D1.5: **OWNER-APPROVED / NOT MERGED**
-  - final stacked head: `2f777372d3c0b6cd05ba28aeb8431fda6e39344c`
-  - final CI `37832808003`: **SUCCESS**, 169/169 tests PASS
-  - final PR: #31, stacked through PRs #24/#25/#27/#28/#29/#30
-- Current Work Issue: **#21 — P3.5a+b Owner product decision gate**
-- D1 Issue #23: **OWNER-APPROVED / NOT MERGED**
-- No P3.5/D1 merge is authorized yet.
+- Latest merged product checkpoint: **P3.6a / PR #35**, merge `ab0c901a557c5201d85841462244de0ef4ce5888`.
+- P3.5a+b and Desktop D1 are merged through **PR #33**, merge `cde9becd701076fb1f0163d7d6cf3734ea0e6c80`.
+- Historical stacked PRs #22/#24–#31 and Issues #21/#23 are not the current work gate.
+- Current candidate: **PR #37**, branch `feat/p3-6b-radiator-proof`, based on `main` `cdb61d313b978296568c0323a48061c58d98ee94`.
+- Verified product candidate: `2190788e284c0e16feb55ae84aa27248b4e829c3`; any later continuity-only commit must preserve its source/test/config tree.
+- Current Work Issue: **#36**. P3.6b is not merged; P3.6c has not started.
 
 Every new chat must verify actual branch / HEAD / PR / Issue state before changing anything.
 
@@ -198,7 +188,7 @@ Do not use this as permission to restart unrelated accepted work.
 
 ## 6. Known deferred / pre-release items
 
-These do not block the current P3.5 decision gate, but must not be forgotten:
+These remain deferred before production; they do not reopen earlier merged checkpoints:
 
 1. Password recovery redirect still needs production-safe handling before user-facing recovery.
 2. Supabase leaked-password protection warning requires later review before production.
@@ -223,16 +213,16 @@ Status:
 
 Owner-approved exact P3.6b scope is implemented and accepted.
 
-Accepted product head before this documentation-only continuity sync:
+Verified product candidate (before the documentation-only restart reconciliation):
 - PR #37 — DRAFT / NOT MERGED;
 - branch: `feat/p3-6b-radiator-proof`;
-- head: `b284a8c5f72d6f312a97eb09f48fe1c945c75ff5`;
-- base: `6dd7ffbee7e602bf464f70609c25bddeb7174c92`;
-- mergeable: true;
-- CI `39629703589`: SUCCESS;
-- 20/20 test files / 204/204 tests PASS;
-- typecheck + build + full browser acceptance PASS;
-- visual artifact `12359065544`: 42 screenshots, PASS.
+- product candidate: `2190788e284c0e16feb55ae84aa27248b4e829c3`;
+- base: `cdb61d313b978296568c0323a48061c58d98ee94`;
+- recorded CI `39630448933`: SUCCESS, 20/20 files / 204/204 tests, typecheck/build/browser acceptance;
+- recorded visual artifact `12358977237`: 42 screenshots, PASS;
+- current exact docs head and fresh verification belong in Issue #36 / PR #37, not a self-referencing SHA in this file.
+
+Restart verification, 03.12.2026 (local only): typecheck/build PASS; 20 files / 204 tests PASS; full repository browser smoke PASS (login, desktop Work/D1.5, Radiator desktop/mobile Work/Client, direct Client, mobile Work/Preview/Client, M0 390/412/wide). Four dedicated Radiator screenshots were inspected. No real Auth/DB/customer writes; QA uses the existing isolated test mode. Source/tests/config are unchanged from the accepted product candidate. Remote upload of restart docs is pending Owner approval; no fresh remote CI run is claimed.
 
 Verified P3.6b product truth:
 - Radiator is the single real proof object;
@@ -270,13 +260,10 @@ Visual acceptance:
 
 ## 8. NEXT EXACT STEP
 
-**REFRESH PR #37 WITH THIS DOCUMENTATION-ONLY MAIN SYNC → RERUN FINAL CI → OWNER MERGE GATE.**
+**VERIFY THE CURRENT PR #37 HEAD → EXPLICIT OWNER MERGE COMMAND OR BOUNDED CORRECTION.**
 
-Required:
-1. reconcile PR #37 with latest `main` continuity docs only;
-2. prove product/source behavior is unchanged by the refresh;
-3. rerun full CI/browser acceptance on the exact refreshed head;
-4. record exact final head/evidence in Issue #36;
-5. **STOP for explicit Owner merge command.**
+The October documentation refresh and final CI already completed. Do not repeat that historical NEXT as unfinished implementation.
+The 03.12 restart authorizes continuation and verification, not merge. Preserve the accepted P3.6b product behavior.
+After explicit `merge PR #37`, recheck current diff/CI, merge only the approved candidate, close #36 and synchronize State/Handoff. A new P3.6c scope requires its separate product checkpoint.
 
 Do not start P3.6c automatically.
