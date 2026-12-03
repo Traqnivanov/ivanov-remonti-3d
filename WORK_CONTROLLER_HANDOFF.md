@@ -175,7 +175,7 @@ Merged baseline proof services:
 - Laminate / Ламинат;
 - Gypsum Putty / Гипсова шпакловка.
 
-Current verified but **unmerged P3.5a+b** additionally provides:
+Merged P3.5a+b (PR #33) additionally provides:
 - Sanding / Шлайфане;
 - Primer / Грунд;
 - Paint / Боядисване;
@@ -309,35 +309,28 @@ P3.4 is **CLOSED**.
 
 ---
 
-## 9. CURRENT STATE — reconciled 03.12.2026
+## 9. CURRENT STATE — reconciled after merge 03.12.2026
 
-- Merged baseline: P3.5a+b + Desktop D1 via PR #33; P3.6a via PR #35.
-- Current work: Issue #36 / PR #37 / `feat/p3-6b-radiator-proof`.
-- P3.6b Radiator is implemented and previously accepted; **NOT MERGED**.
-- Accepted product candidate `2190788e284c0e16feb55ae84aa27248b4e829c3`; recorded CI `39630448933` and 42-screen artifact `12358977237` passed.
-- Restart reconciliation changes only continuity documents; verify no source/test/config difference from that accepted product candidate.
-- Product scope remains numeric Radiator authoring, stable IDs, overlap/resize/persistence safety, procedural render, exact selection, Work/Client boundary and host-wall cutaway.
-- No drag/snap, service/pricing expansion, P3.7, Mobile Work redesign or DB work.
+- Stable baseline: `main`.
+- P3.5a+b + Desktop D1 merged via PR #33; P3.6a via PR #35; **P3.6b Radiator via PR #37**.
+- P3.6b merge: `785a4fb661f88bdf3051afc7c87c3ac3274f07ac`, explicitly authorized by Owner.
+- Approved head: `d45db01abb4d94682a5202672c78327db8eaefd9`; fresh CI `47046665871` SUCCESS.
+- 204 tests, typecheck, build and full desktop/mobile browser acceptance PASS. Product code is identical to the previously visually accepted candidate.
+- Issue #36 is closed; no active Current Work Issue or implementation PR.
+- Numeric Radiator authoring, stable IDs/labels, overlap/resize/persistence safety, procedural render, exact selection, Work/Client boundary and host-wall cutaway are merged.
+- P3.6c has not started.
 
-## 10. CURRENT NEXT — OWNER MERGE GATE
+## 10. CURRENT NEXT — P3.6c DECISION CHECKPOINT
 
-Verify the actual current PR #37 head, diff and checks; ask for explicit `merge PR #37` or a bounded correction. The older documentation-refresh/rerun instruction already completed in October.
-The Owner's 03.12 instruction resumes both projects; it does not authorize merge. Do not begin P3.6c automatically.
-Current fresh check evidence belongs in Issue #36 / PR #37.
+Present a bounded P3.6c proposal with dependencies and Criteria/Uniqueness Check for Owner decision.
+Do not reopen P3.6b or repeat the completed merge gate.
+No P3.6c implementation is authorized automatically by PR #37 merge.
 
 ## 11. AUTHORITY / GUARDRAILS
 
-Current single Current Work Issue: **#36**.
-
-P3.6b is verified but not merged.
-
-Do not:
-- merge without explicit Owner command;
-- start P3.6c drag/snap;
-- broaden to service/object catalogs;
-- touch production/Supabase/DB;
-- start P3.7;
-- redesign Mobile Work.
+Owner authorized PR #37 merge on 03.12.2026. That authorization has been fulfilled.
+Do not start P3.6c drag/snap, P3.7, broad catalogs, Mobile Work redesign, production or Supabase/DB changes without their applicable approval.
+The client diary belongs to another chat and is outside this Work Controller scope.
 
 ## 12. OWNER CRITERIA — ALWAYS APPLY
 
