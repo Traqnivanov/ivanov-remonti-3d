@@ -2,7 +2,7 @@
 
 **Role:** single official current-state document.  
 **Start here first:** `START_HERE.md`  
-**Current Work Issue:** none. Issue #36 — P3.6b Radiator proof object — **CLOSED / MERGED**.
+**Current Work Issue:** #38 — P3.6c precise radiator movement — **WORKING / OWNER-APPROVED / NOT MERGED**.
 
 This file answers only: **where the project is now, what is active, what can affect the next work, and what is NEXT.**  
 Detailed execution history belongs to Git, merged PRs and closed Issues.
@@ -15,8 +15,9 @@ Detailed execution history belongs to Git, merged PRs and closed Issues.
 - Stable branch: `main`
 - Latest merged product checkpoint: **P3.6b / PR #37**, merge `785a4fb661f88bdf3051afc7c87c3ac3274f07ac` (03.12.2026), explicitly authorized by Owner.
 - P3.6a merged via PR #35; P3.5a+b and Desktop D1 merged via PR #33.
-- Stable branch: `main`; no active implementation branch/PR.
-- Issue #36 is closed. P3.6c has not started.
+- Stable branch: `main`. Active branch: `feat/p3-6c-radiator-move`, based on `d2bd65bb8b4d2adb311ba3224cd41a58e38b3a25`.
+- P3.6c implementation is approved; PR/evidence live in Issue #38. No merge authorization.
+- Issue #36 is closed. P3.6c is the only active work checkpoint.
 
 Every new chat must verify actual branch / HEAD / PR / Issue state before changing anything.
 
@@ -247,10 +248,25 @@ Visual acceptance:
 
 ---
 
-## 8. NEXT EXACT STEP
+## 8. CURRENT WORK — P3.6c precise Radiator movement
 
-**Present a bounded P3.6c proposal, its dependencies and Criteria/Uniqueness Check for Owner decision.**
+Owner approved the bounded proposal on 03.12.2026. Issue #38 records scope, Criteria Check and evidence.
 
-P3.6b is merged and closed. Do not repeat the merge gate or restart accepted work.
-P3.6c implementation requires its separate Owner-approved product checkpoint; no implementation is authorized automatically by PR #37 merge.
-Do not start P3.7, expand service/pricing families, redesign Mobile Work or change Supabase/DB/production.
+Scope:
+- explicit Work “Премести” action; drag only on the current host wall;
+- live edge distances to both wall ends and the floor;
+- optional 1 cm position grid; numeric authoring remains available;
+- temporary render preview never changes canonical project/dirty/history state;
+- valid release commits once, one Undo reverses the whole gesture;
+- invalid release, Cancel, Escape, pointer cancellation and interrupted context discard the preview;
+- locked objects cannot move; Client/Preview stays read-only;
+- existing P3.6b validation and P3.6a persistence/history are reused.
+
+Implementation/QA are in progress. Do not infer completion from Owner approval.
+No new objects/services/pricing, P3.7, Mobile Work redesign, DB/Supabase, production or client diary work.
+
+## 9. NEXT EXACT STEP
+
+Complete P3.6c technical and rendered mobile-first/touch + desktop QA, review the exact diff, upload the work branch and open a draft PR. Record exact head/CI/visual evidence in Issue #38.
+Stop for explicit Owner merge approval after presenting the verified behavior.
+Do not start P3.6d automatically.

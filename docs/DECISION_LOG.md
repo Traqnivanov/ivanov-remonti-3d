@@ -832,3 +832,11 @@ Direct drag/snap, service/pricing expansion, P3.7 assets/materials, Mobile redes
 
 Approval authorizes P3.6b implementation and verification only. It does not authorize merge or P3.6c.
 
+
+## 03.12.2026 — P3.6b merged; Owner approves bounded P3.6c
+
+Owner explicitly authorized PR #37 merge, completed as `785a4fb661f88bdf3051afc7c87c3ac3274f07ac`. Issue #36 closed; 204 tests/typecheck/build/browser CI `47046665871` passed on approved head `d45db01abb4d94682a5202672c78327db8eaefd9`.
+
+Owner then approved P3.6c: explicit Work movement of the existing Radiator on its current wall, live edge distances, optional 1 cm grid, temporary preview with validated release, one Undo per completed gesture and safe cancellation. Numeric controls remain; locked/Client states cannot author movement. Interaction contract is in `3D_VIEWER_STANDARD.md §19`; execution evidence belongs to Issue #38.
+
+Approval authorizes implementation/verification/work-branch upload only. No merge, production, Supabase/DB, new service/object catalog or P3.6d authorization.

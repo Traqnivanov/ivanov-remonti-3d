@@ -309,27 +309,26 @@ P3.4 is **CLOSED**.
 
 ---
 
-## 9. CURRENT STATE — reconciled after merge 03.12.2026
+## 9. CURRENT STATE — P3.6c approved, working
 
-- Stable baseline: `main`.
-- P3.5a+b + Desktop D1 merged via PR #33; P3.6a via PR #35; **P3.6b Radiator via PR #37**.
-- P3.6b merge: `785a4fb661f88bdf3051afc7c87c3ac3274f07ac`, explicitly authorized by Owner.
-- Approved head: `d45db01abb4d94682a5202672c78327db8eaefd9`; fresh CI `47046665871` SUCCESS.
-- 204 tests, typecheck, build and full desktop/mobile browser acceptance PASS. Product code is identical to the previously visually accepted candidate.
-- Issue #36 is closed; no active Current Work Issue or implementation PR.
-- Numeric Radiator authoring, stable IDs/labels, overlap/resize/persistence safety, procedural render, exact selection, Work/Client boundary and host-wall cutaway are merged.
-- P3.6c has not started.
+- Stable baseline: `main` at `d2bd65bb8b4d2adb311ba3224cd41a58e38b3a25`.
+- P3.5a+b + Desktop D1 merged via PR #33; P3.6a via #35; P3.6b via #37.
+- P3.6b merge `785a4fb661f88bdf3051afc7c87c3ac3274f07ac`; Issue #36 closed.
+- Owner approved P3.6c proposal on 03.12.2026.
+- Current Work Issue #38; branch `feat/p3-6c-radiator-move`.
+- P3.6c is Work-only explicit drag on the existing wall, live distances, optional 1 cm grid, safe temporary preview, one Undo per valid release, cancellation and Client boundary.
+- Implementation and QA in progress; current exact evidence/PR belong in #38.
 
-## 10. CURRENT NEXT — P3.6c DECISION CHECKPOINT
+## 10. CURRENT NEXT — P3.6c verification and merge gate
 
-Present a bounded P3.6c proposal with dependencies and Criteria/Uniqueness Check for Owner decision.
-Do not reopen P3.6b or repeat the completed merge gate.
-No P3.6c implementation is authorized automatically by PR #37 merge.
+Complete technical + mobile-first rendered/touch + desktop QA, including Work→Preview/direct Client regression, Save/Open, Undo/Redo, invalid release and cancellation.
+Upload branch, open draft PR, inspect exact final head/diff/CI and present result for explicit Owner merge approval.
+No P3.6d starts automatically.
 
 ## 11. AUTHORITY / GUARDRAILS
 
-Owner authorized PR #37 merge on 03.12.2026. That authorization has been fulfilled.
-Do not start P3.6c drag/snap, P3.7, broad catalogs, Mobile Work redesign, production or Supabase/DB changes without their applicable approval.
+Owner approved P3.6c implementation and work-branch upload, not merge or production.
+No new objects/service catalog/pricing, P3.7, Mobile Work redesign or Supabase/DB changes.
 The client diary belongs to another chat and is outside this Work Controller scope.
 
 ## 12. OWNER CRITERIA — ALWAYS APPLY

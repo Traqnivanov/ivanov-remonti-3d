@@ -2196,3 +2196,65 @@ input[type="number"] {
     min-height: 46px;
   }
 }
+
+/* P3.6c: measurements belong to the temporary move session, never Client. */
+.radiator-move-panel {
+  position: absolute;
+  z-index: 4;
+  bottom: 60px;
+  left: 8px;
+  right: 8px;
+  max-width: 500px;
+  margin-inline: auto;
+  padding: 10px 12px;
+  border: 1px solid #e8b84b;
+  border-radius: 10px;
+  background: rgba(10, 17, 29, .97);
+  color: #eef4fc;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.radiator-move-panel[hidden] { display: none; }
+.radiator-move-panel[data-state="invalid"] { border-color: #ff7676; }
+.radiator-move-panel[data-state="invalid"] p { color: #ffb1b1; }
+.radiator-move-panel p { margin: 6px 0; }
+.radiator-move-metrics { margin-top: 4px; font-variant-numeric: tabular-nums; }
+.radiator-move-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.radiator-move-actions label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: #eef4fc; }
+.radiator-move-actions input { width: 22px; height: 22px; margin: 0; }
+.radiator-move-actions button, [data-radiator-action="move"] { min-height: 44px; }
+.preview-mode .radiator-move-panel { display: none; }
+
+/* Dock the move measurements outside the canvas so they never cover the object. */
+.viewer-wrap.radiator-moving {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(240px, 1fr) auto;
+}
+.radiator-moving .viewer-toolbar {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  grid-row: 1;
+  padding: 8px;
+}
+.radiator-moving .viewer {
+  position: relative;
+  inset: auto;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+}
+.radiator-moving .radiator-move-panel {
+  position: relative;
+  grid-row: 3;
+  inset: auto;
+  width: calc(100% - 16px);
+  margin: 8px auto;
+}
+.radiator-moving .viewer-note { display: none; }
+@media (max-width: 900px) {
+  .viewer-wrap.radiator-moving { min-height: min(86svh, 700px); }
+}

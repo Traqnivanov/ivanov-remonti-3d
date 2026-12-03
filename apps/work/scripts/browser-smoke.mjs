@@ -2832,6 +2832,7 @@ async function runDirectClientSmoke() {
     await assertEval(session, 'getComputedStyle(document.querySelector(".panel.left")).display === "none"', "Client: authoring panel is visible");
     await assertEval(session, 'getComputedStyle(document.querySelector(".mode-switch")).display === "none"', "Client: Work/Preview mode switch is visible");
     await assertEval(session, '!document.querySelector("#projectBar")', "Client: Work project bar is present");
+    await assertEval(session, 'document.querySelector(".radiator-move-panel").hidden', 'P3.6c: direct Client exposed movement controls');
     await assertEval(session, 'getComputedStyle(document.querySelector("#exitPreviewBtn")).display === "none"', "Client: owner-only return control is visible");
     await assertEval(
       session,
@@ -2879,6 +2880,140 @@ async function runDirectClientSmoke() {
   }
 }
 
+// Use approved framing and host-local transform to send real browser pointer input.
+// This computes input coordinates only; assertions read rendered controls and the QA repository.
+async function radiatorMovePoint(session, uM, vM) {
+  return evaluate(session, `(async () => {
+    const THREE = await import('/node_modules/three/build/three.module.js');
+    const { calculateShowcaseFrame } = await import('/src/viewer-framing.ts');
+    const { getRadiatorWorldTransform } = await import('/src/radiator-transform.ts');
+    const { createOpeningProofProject } = await import('/src/domain.ts');
+    const room = createOpeningProofProject().room;
+    const host = document.querySelector('[data-radiator-field=hostSurfaceId]').value;
+    const object = { kind:'radiator', placement:{hostSurfaceId:host,uM:${uM},vM:${vM},normalOffsetM:0.04,rotationDeg:0}, dimensionsM:{widthM:1,heightM:0.6,depthM:0.12} };
+    const r = document.querySelector('#viewer canvas').getBoundingClientRect();
+    const f = calculateShowcaseFrame(room,{width:r.width,height:r.height});
+    const camera = new THREE.PerspectiveCamera(45,r.width/r.height,0.01,100);
+    camera.position.set(f.camera.x,f.camera.y,f.camera.z);
+    camera.lookAt(f.target.x,f.target.y,f.target.z);
+    camera.updateMatrixWorld();
+    const t = getRadiatorWorldTransform(room,object,0.04);
+    const p = new THREE.Vector3(t.x,t.y,t.z).project(camera);
+    return {x:r.left+(p.x+1)*r.width/2,y:r.top+(1-p.y)*r.height/2};
+  })()`);
+}
+
+async function radiatorPointer(session, mobile, type, point) {
+  if (mobile) {
+    await session.call('Input.dispatchTouchEvent', {
+      type: type === 'down' ? 'touchStart' : type === 'up' ? 'touchEnd' : 'touchMove',
+      touchPoints: type === 'up' ? [] : [{ x:point.x,y:point.y,id:1,radiusX:2,radiusY:2 }],
+    });
+  } else {
+    await session.call('Input.dispatchMouseEvent', {
+      type: type === 'down' ? 'mousePressed' : type === 'up' ? 'mouseReleased' : 'mouseMoved',
+      ...point, button:'left', buttons:type === 'up' ? 0 : 1, clickCount:1,
+    });
+  }
+  await waitForNextPaint(session);
+}
+
+async function startRadiatorMoveQa(session) {
+  await evaluate(session,'document.querySelector("[data-radiator-action=move]").click()');
+  await waitForNextPaint(session);
+  if (await evaluate(session,'document.querySelector(".radiator-move-panel").hidden')) {
+    await saveScreenshot(session,'/tmp/p36c-start-failed.png');
+    throw new Error('P3.6c: explicit Move did not start: '+await evaluate(session,'document.querySelector("#objectsStatus").textContent'));
+  }
+}
+
+async function runP36cRadiatorMoveSmoke(mobile) {
+  const session = await createSession({mobile});
+  const label = mobile ? 'mobile' : 'desktop';
+  try {
+    if (!mobile) await session.call('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+    await authorizeQaWork(session);
+    await startD15AcceptanceProject(session);
+    await evaluate(session,'document.querySelector("#addRadiatorButton").click()');
+    await waitForNextPaint(session);
+    await evaluate(session,'document.querySelector("#saveProjectButton").click()');
+    await delay(100);
+    const original = await evaluate(session,'JSON.stringify(window.__d15LastSavedProject)');
+    // A tap without a drag must not quantize or dirty an existing object.
+    await startRadiatorMoveQa(session);
+    await evaluate(session,'document.querySelector("[data-move-snap]").click()');
+    const tap = await radiatorMovePoint(session,2.1,0.42);
+    await radiatorPointer(session,mobile,'down',tap);
+    await radiatorPointer(session,mobile,'up',tap);
+    await assertEval(session,'document.querySelector(".radiator-move-panel").hidden && document.querySelector("#projectBarStatus").textContent.includes("Запазено") && document.querySelector("[data-radiator-field=uM]").value === "2.1"', 'P3.6c: no-op tap dirtied the project');
+    await startRadiatorMoveQa(session);
+    const metrics = await evaluate(session, `(() => {
+      const p=document.querySelector('.radiator-move-panel').getBoundingClientRect();
+      const c=document.querySelector('#viewer canvas').getBoundingClientRect();
+      const controls=[...document.querySelectorAll('.radiator-move-panel button,.radiator-move-panel label')].map(e=>e.getBoundingClientRect().toJSON());
+      return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,p:p.toJSON(),c:c.toJSON(),controls};
+    })()`);
+    console.log('P3.6c '+label+' layout',JSON.stringify(metrics));
+    if (metrics.scrollWidth > metrics.width+1 || metrics.p.left<0 || metrics.p.right>metrics.width+1 || metrics.p.top<metrics.c.bottom-1 || metrics.controls.some(r=>r.height<44 || r.left<0 || r.right>metrics.width+1)) throw new Error('P3.6c '+label+': move controls clip/cover canvas or are too small');
+    await evaluate(session,'if (!document.querySelector("[data-move-snap]").checked) document.querySelector("[data-move-snap]").click()');
+    const from = await radiatorMovePoint(session,2.1,0.42);
+    const to = await radiatorMovePoint(session,2.43,0.68);
+    await assertEval(session, `document.elementFromPoint(${from.x},${from.y})?.tagName === 'CANVAS'`, 'P3.6c: radiator pointer origin is obstructed');
+    await radiatorPointer(session,mobile,'down',from);
+    await radiatorPointer(session,mobile,'move',to);
+    await assertEval(session, 'document.querySelector(".radiator-move-panel").dataset.state === "valid" && document.querySelector("[data-radiator-field=uM]").value === "2.1" && document.querySelector("#projectBarStatus").textContent.includes("Запазено")', 'P3.6c: preview mutated canonical state or failed validation');
+    await saveScreenshot(session,`/tmp/p36c-${label}-move.png`);
+    await radiatorPointer(session,mobile,'up',to);
+    await assertEval(session, `document.querySelector('.radiator-move-panel').hidden && Math.abs(Number(document.querySelector('[data-radiator-field=uM]').value)-2.43)<0.011 && Math.abs(Number(document.querySelector('[data-radiator-field=vM]').value)-0.68)<0.011`, 'P3.6c '+label+': real pointer release failed to commit exact snapped position');
+    await evaluate(session,'document.querySelector("#undoProjectButton").click()');
+    await assertEval(session,'document.querySelector("[data-radiator-field=uM]").value === "2.1" && document.querySelector("[data-radiator-field=vM]").value === "0.42" && document.querySelector("#projectBarStatus").textContent.includes("Запазено")', 'P3.6c: one Undo did not restore original saved position');
+    await evaluate(session,'document.querySelector("#redoProjectButton").click()');
+    await evaluate(session,'document.querySelector("#saveProjectButton").click()');
+    await delay(100);
+    await assertEval(session,`(() => {const a=JSON.parse(${JSON.stringify(original)});const b=structuredClone(window.__d15LastSavedProject);a.room.objects[0].placement.uM=b.room.objects[0].placement.uM;a.room.objects[0].placement.vM=b.room.objects[0].placement.vM;return JSON.stringify(a)===JSON.stringify(b);})()`, 'P3.6c: move changed price/services/identity/host/dimensions');
+    // Open the saved moved project through the same repository/session path.
+    await evaluate(session, `(async()=>{const {startSmartOfferApp}=await import('/src/main.ts');const {createProjectSession}=await import('/src/project-session.ts');const opened=await window.__d15Repository.open('qa-d15-primary');startSmartOfferApp({appEntry:'work',project:opened.project,session:createProjectSession(opened),repository:window.__d15Repository});})()`);
+    await waitForNextPaint(session);
+    await assertEval(session,'Math.abs(Number(document.querySelector("[data-radiator-field=uM]").value)-2.43)<0.011', 'P3.6c: Save/Open lost move');
+    const savedU = await evaluate(session,'Number(document.querySelector("[data-radiator-field=uM]").value)');
+    const savedV = await evaluate(session,'Number(document.querySelector("[data-radiator-field=vM]").value)');
+    await startRadiatorMoveQa(session);
+    const savedFrom = await radiatorMovePoint(session,savedU,savedV);
+    const invalid = await radiatorMovePoint(session,savedU,0.1);
+    await radiatorPointer(session,mobile,'down',savedFrom);
+    await radiatorPointer(session,mobile,'move',invalid);
+    await assertEval(session,'document.querySelector(".radiator-move-panel").dataset.state === "invalid" && document.querySelector("[data-move-message]").textContent.includes("връща")', 'P3.6c: invalid preview has no visible reason');
+    await saveScreenshot(session,`/tmp/p36c-${label}-invalid.png`);
+    await radiatorPointer(session,mobile,'up',invalid);
+    await assertEval(session,`Number(document.querySelector('[data-radiator-field=uM]').value)===${savedU} && Number(document.querySelector('[data-radiator-field=vM]').value)===${savedV} && document.querySelector('#projectBarStatus').textContent.includes('Запазено')`, 'P3.6c: invalid release changed project');
+    // Native pointer cancellation leaves project unchanged and restores navigation.
+    await startRadiatorMoveQa(session);
+    await radiatorPointer(session,mobile,'down',await radiatorMovePoint(session,savedU,savedV));
+    await radiatorPointer(session,mobile,'move',await radiatorMovePoint(session,2.7,0.8));
+    if (mobile) await session.call('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+    else { await session.call('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape'}); await radiatorPointer(session,mobile,'up',to); }
+    await assertEval(session,`document.querySelector('.radiator-move-panel').hidden && Number(document.querySelector('[data-radiator-field=uM]').value)===${savedU} && document.querySelector('#projectBarStatus').textContent.includes('Запазено')`, 'P3.6c: cancel changed saved project');
+    await startRadiatorMoveQa(session);
+    await evaluate(session,'document.querySelector("[data-move-cancel]").click()');
+    await assertEval(session,'document.querySelector(".radiator-move-panel").hidden && document.activeElement?.dataset.radiatorAction === "move"', 'P3.6c: Cancel did not restore keyboard focus');
+    await evaluate(session,'document.querySelector("[data-radiator-action=lock]").click()');
+    await assertEval(session,'document.querySelector("[data-radiator-action=move]").disabled', 'P3.6c: locked radiator can start moving');
+    await evaluate(session,'document.querySelector("[data-radiator-action=lock]").click()');
+    await startRadiatorMoveQa(session);
+    await radiatorPointer(session,mobile,'down',await radiatorMovePoint(session,savedU,savedV));
+    await radiatorPointer(session,mobile,'move',await radiatorMovePoint(session,2.7,0.8));
+    await evaluate(session,'document.querySelector("#previewModeBtn").click()');
+    await radiatorPointer(session,mobile,'up',to);
+    await waitForNextPaint(session);
+    await assertEval(session,'document.querySelector(".radiator-move-panel").hidden && !document.querySelector(".radiator-moving")', 'P3.6c: Preview retained movement session');
+    await evaluate(session,'document.querySelector("[data-radiator-action=move]").click()');
+    await assertEval(session,`document.querySelector('.radiator-move-panel').hidden && Number(document.querySelector('[data-radiator-field=uM]').value)===${savedU}`, 'P3.6c: hidden Client control started movement or Preview persisted a partial drag');
+    await saveScreenshot(session,`/tmp/p36c-${label}-client.png`);
+    throwBrowserErrors(session);
+    console.log('P3.6c '+label+': PASS');
+  } finally { session.close(); }
+}
+
 console.log("[smoke] login:start");
 await runLoginSmoke();
 console.log("[smoke] login:pass");
@@ -2894,6 +3029,10 @@ console.log("[smoke] p36b-desktop:pass");
 console.log("[smoke] p36b-mobile:start");
 await runP36bRadiatorMobileSmoke();
 console.log("[smoke] p36b-mobile:pass");
+console.log("[smoke] p36c-mobile:start");
+await runP36cRadiatorMoveSmoke(true);
+console.log("[smoke] p36c-desktop:start");
+await runP36cRadiatorMoveSmoke(false);
 console.log("[smoke] direct-client:start");
 await runDirectClientSmoke();
 console.log("[smoke] direct-client:pass");
@@ -2912,4 +3051,4 @@ console.log("[smoke] m0-wide:pass");
 console.log("[smoke] mobile-client:start");
 await runMobileClientSmoke();
 console.log("[smoke] mobile-client:pass");
-console.log("Browser smoke passed: private login + desktop Work + D1.5 full desktop acceptance + P3.6b Radiator Work/Client/mobile proof + desktop Client + mobile Work + M0 readability 360/390/412/wide-phone + mobile Owner Preview + mobile Client");
+console.log("Browser smoke passed: private login + desktop Work + D1.5 full desktop acceptance + P3.6b Radiator Work/Client/mobile proof + P3.6c real mouse/touch movement/cancel/Undo/Save/Open + desktop Client + mobile Work + M0 readability 360/390/412/wide-phone + mobile Owner Preview + mobile Client");
