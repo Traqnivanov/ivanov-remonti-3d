@@ -2,7 +2,7 @@
 
 **Role:** single official current-state document.  
 **Start here first:** `START_HERE.md`  
-**Current Work Issue:** #38 — P3.6c precise radiator movement — **LOCAL PASS / NOT MERGED / FINAL CI + OWNER MERGE GATE**.
+**Current Work Issue:** none. Issue #38 — P3.6c precise Radiator movement — **CLOSED / MERGED**.
 
 This file answers only: **where the project is now, what is active, what can affect the next work, and what is NEXT.**  
 Detailed execution history belongs to Git, merged PRs and closed Issues.
@@ -13,11 +13,10 @@ Detailed execution history belongs to Git, merged PRs and closed Issues.
 
 - Repo: `Traqnivanov/ivanov-remonti-3d`
 - Stable branch: `main`
-- Latest merged product checkpoint: **P3.6b / PR #37**, merge `785a4fb661f88bdf3051afc7c87c3ac3274f07ac` (03.12.2026), explicitly authorized by Owner.
-- P3.6a merged via PR #35; P3.5a+b and Desktop D1 merged via PR #33.
-- Stable branch: `main`. Active branch: `feat/p3-6c-radiator-move`, based on `d2bd65bb8b4d2adb311ba3224cd41a58e38b3a25`.
-- P3.6c candidate: draft PR #39. Exact head/CI/evidence live in Issue #38. No merge authorization.
-- Issue #36 is closed. P3.6c is the only active work checkpoint.
+- Latest merged product checkpoint: **P3.6c / PR #39**, merge `a725ba81145291e90a11b58c9ab10b834225f2a2` (03.12.2026), explicitly authorized by Owner.
+- P3.6b merged via PR #37; P3.6a via #35; P3.5a+b and Desktop D1 via #33.
+- Stable branch: `main`; no active implementation branch/PR.
+- Issues #36 and #38 are closed. P3.6d has not started.
 
 Every new chat must verify actual branch / HEAD / PR / Issue state before changing anything.
 
@@ -202,55 +201,19 @@ These remain deferred before production; they do not reopen earlier merged check
 
 ---
 
-## 7. Latest closed checkpoint — P3.6b Radiator
+## 7. Merged Radiator foundation — P3.6a+b
 
-**MERGED / CLOSED** through PR #37 on 03.12.2026, following explicit Owner merge authorization.
-Merge: `785a4fb661f88bdf3051afc7c87c3ac3274f07ac`.
-Issue #36 and PR #37 retain execution evidence.
-
-Exact approved head `d45db01abb4d94682a5202672c78327db8eaefd9`:
-- fresh CI `47046665871`: SUCCESS;
-- 20 test files / 204 tests, typecheck, build and full desktop/mobile browser acceptance PASS;
-- product/source/tests/config unchanged from previously visually accepted candidate `2190788e284c0e16feb55ae84aa27248b4e829c3`;
-- latest pre-merge change was continuity documentation only.
-
-Verified P3.6b product truth:
-- Radiator is the single real proof object;
-- Work can add/select/change wall/edit exact host-local position and dimensions;
-- Work can lock/unlock, duplicate and delete;
-- stable human labels follow stable object IDs;
-- radiator/opening and radiator/radiator overlap are rejected;
-- room resize cannot leave radiator state invalid;
-- Save/Open enforces radiator invariants;
-- procedural 3D radiator is derived from canonical SceneObject state;
-- 3D click selects the exact canonical radiator object;
-- Work selection focuses the matching object editor;
-- Client/Preview object selection is read-only;
-- radiator visibility follows host-wall cutaway;
-- Save/Open + Undo/Redo remain on the merged P3.6a path;
-- no fake Smart Offer service/price is created.
-
-Explicitly not included:
-- direct 3D drag;
-- snapping/gizmos;
-- radiator/plumbing/electrical service-family pricing;
-- P3.7 assets/materials;
-- Mobile Work redesign;
-- Supabase/DB schema changes.
-
-Visual acceptance:
-- 4 new Radiator Work/Client desktop/mobile screenshots reviewed;
-- no clipping/overflow blocker;
-- Client has no Work object controls;
-- legacy Work screenshot changes are expected from the approved new Objects section;
-- direct Client baseline framing preserved;
-- no UI/layout/content regression blocker.
+P3.6a established canonical stable SceneObject identity, host-local placement and existing JSON persistence/history.
+P3.6b (PR #37, closed Issue #36) added numeric Radiator authoring, procedural 3D rendering, exact selection, stable labels, wall-host cutaway, lock/duplicate/delete and overlap/resize/persistence validation.
+Client/Preview remains read-only. Adding a Radiator does not invent a Smart Offer service or price.
 
 ---
 
-## 8. CURRENT WORK — P3.6c precise Radiator movement
+## 8. Latest closed checkpoint — P3.6c precise Radiator movement
 
-Owner approved the bounded proposal on 03.12.2026. Issue #38 records scope, Criteria Check and evidence.
+**MERGED / CLOSED** via PR #39 on 03.12.2026, following explicit Owner merge authorization.
+Merge: `a725ba81145291e90a11b58c9ab10b834225f2a2`.
+Closed Issue #38 and PR #39 retain scope, Criteria Check and verification evidence.
 
 Scope:
 - explicit Work “Премести” action; drag only on the current host wall;
@@ -262,14 +225,15 @@ Scope:
 - locked objects cannot move; Client/Preview stays read-only;
 - existing P3.6b validation and P3.6a persistence/history are reused.
 
-Implemented and locally verified: 21 files / 208 tests, typecheck/build; full repository browser smoke; dedicated real mouse/touch valid/invalid release, no-op tap, Cancel, Escape/touch cancellation, one-step Undo/Redo, Save/Open, lock and Work→Preview checks. Six new movement/invalid/Client screenshots were inspected, mobile first then desktop. Message space is reserved outside the canvas; release clicks cannot accidentally activate a toolbar control after layout changes.
+Implemented and verified: 21 files / 208 tests, typecheck/build; full repository browser smoke; dedicated real mouse/touch valid/invalid release, no-op tap, Cancel, Escape/touch cancellation, one-step Undo/Redo, Save/Open, lock and Work→Preview checks. Six new movement/invalid/Client screenshots were inspected, mobile first then desktop. Message space is reserved outside the canvas; release clicks cannot accidentally activate a toolbar control after layout changes.
 
-Fresh remote CI must be checked on the current PR head before merge. Exact head/run/artifact evidence belongs in #38/#39. Real physical Owner-device validation is not claimed.
+Pre-merge head `9bad0bd56db3e198e61659cc50c28537e075e56f`; exact-head CI `47199516774`: SUCCESS. Artifact `15771982090`. Real physical Owner-device validation is not claimed.
 No new objects/services/pricing, P3.7, Mobile Work redesign, DB/Supabase, production or client diary work.
 
 ## 9. NEXT EXACT STEP
 
-**Verify current PR #39 HEAD/diff/CI → explicit Owner merge command or bounded correction.**
-Local implementation and browser/visual review are complete. Preserve the accepted behavior; do not repeat implementation. Record exact head/CI evidence in Issue #38.
-Stop for explicit Owner merge approval after the latest checks pass.
-Do not start P3.6d automatically.
+**Audit the planned P3.6d scope/dependencies and present a bounded proposal with Criteria/Uniqueness Check for Owner decision.**
+
+P3.6c is merged and closed. Do not repeat its merge gate or restart accepted work.
+P3.6d implementation requires its separate Owner-approved product checkpoint; PR #39 merge does not authorize it automatically.
+Do not start P3.7, expand service/pricing families, redesign Mobile Work or change Supabase/DB/production.
