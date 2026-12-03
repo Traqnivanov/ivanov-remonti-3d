@@ -9,6 +9,8 @@ import {
   type WallId,
 } from "./domain";
 import { isRadiatorObject } from "./radiator-authoring";
+import { previewRadiatorMove, type WallPoint, type RadiatorMovePreview } from "./radiator-move";
+import { getSurfaceLocalBounds } from "./scene-object";
 import { getRadiatorWorldTransform } from "./radiator-transform";
 import { getWallOpeningRects, getWallSpanM } from "./opening-geometry";
 import {
@@ -22,6 +24,9 @@ type ViewerOptions = {
   container: HTMLElement;
   onEntitySelect?: (id: EntityId) => void;
   onOpeningSelect?: (id: string) => void;
+  onRadiatorMoveCommit?: (id: SceneObjectId, point: WallPoint) => void;
+  canMoveRadiator?: () => boolean;
+  onRadiatorMoveRejected?: (message: string) => void;
 };
 
 const WALL_THICKNESS = 0.08;
@@ -54,9 +59,26 @@ export class RoomViewer {
   private readonly onEntitySelect?: (id: EntityId) => void;
   private readonly onOpeningSelect?: (id: string) => void;
   private animationFrame = 0;
+  private move: {
+    id: SceneObjectId;
+    preview: RadiatorMovePreview;
+    pointerId: number | null;
+    anchor: WallPoint | null;
+    origin: WallPoint;
+    moved: boolean;
+  } | null = null;
+  private readonly movePanel = document.createElement("section");
+  private readonly moveMetrics = document.createElement("div");
+  private readonly moveMessage = document.createElement("p");
+  private readonly moveSnap = document.createElement("input");
+  private readonly cancelMoveButton = document.createElement("button");
+  private readonly moveOptions: ViewerOptions;
+  private cancelledMovePointerId: number | null = null;
+  private moveReleaseClick: { x: number; y: number; expires: number } | null = null;
 
   constructor(options: ViewerOptions) {
     this.container = options.container;
+    this.moveOptions = options;
     this.onEntitySelect = options.onEntitySelect;
     this.onOpeningSelect = options.onOpeningSelect;
 
@@ -68,6 +90,32 @@ export class RoomViewer {
     this.renderer.shadowMap.enabled = false;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.container.appendChild(this.renderer.domElement);
+    this.movePanel.className = "radiator-move-panel";
+    this.movePanel.hidden = true;
+    this.movePanel.setAttribute("aria-label", "Преместване на радиатор");
+    const title = document.createElement("strong");
+    title.dataset.moveTitle = "";
+    title.textContent = "Преместване";
+    this.moveMetrics.className = "radiator-move-metrics";
+    this.moveMetrics.dataset.moveMetrics = "";
+    this.moveMessage.setAttribute("role", "status");
+    this.moveMessage.dataset.moveMessage = "";
+    const actions = document.createElement("div");
+    actions.className = "radiator-move-actions";
+    const snapLabel = document.createElement("label");
+    this.moveSnap.type = "checkbox";
+    this.moveSnap.dataset.moveSnap = "";
+    snapLabel.append(this.moveSnap, "Стъпка 1 см");
+    this.cancelMoveButton.type = "button";
+    this.cancelMoveButton.textContent = "Отказ";
+    this.cancelMoveButton.dataset.moveCancel = "";
+    this.cancelMoveButton.addEventListener("click", () => this.cancelRadiatorMove());
+    this.moveSnap.addEventListener("change", () => {
+      if (this.move?.pointerId != null) this.updateMovePreview(this.move.preview.object.placement);
+    });
+    actions.append(snapLabel, this.cancelMoveButton);
+    this.movePanel.append(title, this.moveMetrics, this.moveMessage, actions);
+    this.container.parentElement!.append(this.movePanel);
 
     this.camera.position.set(1, 1, 1);
 
@@ -86,8 +134,15 @@ export class RoomViewer {
     key.position.set(3.5, 7, 5);
     this.scene.add(key);
 
-    this.renderer.domElement.addEventListener("pointerdown", this.handlePointerDown);
-    this.renderer.domElement.addEventListener("pointerup", this.handlePointerUp);
+    this.renderer.domElement.addEventListener("pointerdown", this.handlePointerDown, true);
+    this.renderer.domElement.addEventListener("pointermove", this.handlePointerMove, true);
+    this.renderer.domElement.addEventListener("pointercancel", this.handlePointerCancel, true);
+    this.renderer.domElement.addEventListener("lostpointercapture", this.handlePointerCancel, true);
+    window.addEventListener("keydown", this.handleMoveKey);
+    window.addEventListener("blur", this.handleMoveBlur);
+    document.addEventListener("click", this.handleMoveClick, true);
+    document.addEventListener("pointerup", this.handleCancelledMoveRelease, true);
+    this.renderer.domElement.addEventListener("pointerup", this.handlePointerUp, true);
     this.controls.addEventListener("start", this.handleControlsStart);
     window.addEventListener("resize", this.resize);
 
@@ -96,6 +151,7 @@ export class RoomViewer {
   }
 
   setProject(project: ProjectState): void {
+    this.cancelRadiatorMove(false);
     this.project = project;
     this.rebuildRoom();
     this.showcaseFrameActive = true;
@@ -120,12 +176,14 @@ export class RoomViewer {
   }
 
   setManualVisibility(id: SurfaceId, visible: boolean): void {
+    this.cancelRadiatorMove();
     if (visible) this.manualHidden.delete(id);
     else this.manualHidden.add(id);
     this.updateVisibility();
   }
 
   showAll(): void {
+    this.cancelRadiatorMove();
     this.manualHidden.clear();
     this.autoHidden.clear();
     this.autoCutaway = false;
@@ -133,21 +191,32 @@ export class RoomViewer {
   }
 
   setAutoCutaway(enabled: boolean): void {
+    this.cancelRadiatorMove();
     this.autoCutaway = enabled;
     if (!enabled) this.autoHidden.clear();
     this.updateVisibility();
   }
 
   resetCamera(): void {
+    this.cancelRadiatorMove();
     this.showcaseFrameActive = true;
     this.applyShowcaseFrame();
   }
 
   dispose(): void {
+    this.cancelRadiatorMove(false);
+    this.movePanel.remove();
+    window.removeEventListener("keydown", this.handleMoveKey);
+    window.removeEventListener("blur", this.handleMoveBlur);
+    document.removeEventListener("click", this.handleMoveClick, true);
+    document.removeEventListener("pointerup", this.handleCancelledMoveRelease, true);
     cancelAnimationFrame(this.animationFrame);
     window.removeEventListener("resize", this.resize);
-    this.renderer.domElement.removeEventListener("pointerdown", this.handlePointerDown);
-    this.renderer.domElement.removeEventListener("pointerup", this.handlePointerUp);
+    this.renderer.domElement.removeEventListener("pointerdown", this.handlePointerDown, true);
+    this.renderer.domElement.removeEventListener("pointermove", this.handlePointerMove, true);
+    this.renderer.domElement.removeEventListener("pointercancel", this.handlePointerCancel, true);
+    this.renderer.domElement.removeEventListener("lostpointercapture", this.handlePointerCancel, true);
+    this.renderer.domElement.removeEventListener("pointerup", this.handlePointerUp, true);
     this.controls.removeEventListener("start", this.handleControlsStart);
     this.controls.dispose();
     this.disposeFloorFinish();
@@ -806,10 +875,50 @@ export class RoomViewer {
   };
 
   private readonly handlePointerDown = (event: PointerEvent): void => {
+    if (this.move) {
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      if (this.move.pointerId !== null) {
+        this.cancelRadiatorMove();
+        return;
+      }
+      if (event.button !== 0 || !this.project) return;
+      this.setPointerRay(event);
+      const visibleObjects = [...this.objectPickMeshes.values()].flat()
+        .filter((mesh) => mesh.visible && mesh.parent?.visible !== false);
+      const hit = this.raycaster.intersectObjects([
+        ...visibleObjects, ...this.openingHitMeshes.values(), ...this.entityMeshes.values(),
+      ].filter((mesh) => mesh.visible), false)[0]?.object;
+      if (hit?.userData.entityId !== this.move.id) return;
+      const anchor = this.getWallPoint(event);
+      if (!anchor) return;
+      this.pointerDown.set(event.clientX, event.clientY);
+      this.move.moved = false;
+      this.move.pointerId = event.pointerId;
+      this.move.anchor = anchor;
+      this.renderer.domElement.setPointerCapture(event.pointerId);
+      return;
+    }
     this.pointerDown.set(event.clientX, event.clientY);
   };
 
   private readonly handlePointerUp = (event: PointerEvent): void => {
+    if (this.move) {
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      if (event.pointerId !== this.move.pointerId) return;
+      this.handlePointerMove(event);
+      const move = this.move;
+      if (!move) return;
+      const shouldCommit = move.moved && !move.preview.error && this.moveOptions.canMoveRadiator?.();
+      const point = move.preview.object.placement;
+      this.moveReleaseClick = { x: event.clientX, y: event.clientY, expires: performance.now() + 500 };
+      this.cancelRadiatorMove(false);
+      this.cancelledMovePointerId = null;
+      if (shouldCommit) this.moveOptions.onRadiatorMoveCommit?.(move.id, point);
+      else if (move.preview.error) this.moveOptions.onRadiatorMoveRejected?.(move.preview.error);
+      return;
+    }
     const dragDistance = this.pointerDown.distanceTo(
       new THREE.Vector2(event.clientX, event.clientY),
     );
@@ -845,6 +954,144 @@ export class RoomViewer {
     if (id) this.onEntitySelect?.(id);
   };
 
+  beginRadiatorMove(id: SceneObjectId): boolean {
+    this.cancelRadiatorMove(false);
+    if (!this.project || !this.moveOptions.canMoveRadiator?.()) return false;
+    const object = this.project.room.objects.find((item) => item.id === id);
+    if (!object || !isRadiatorObject(object) || object.locked) return false;
+    const preview = previewRadiatorMove(this.project, id, object.placement, false);
+    if (!preview || preview.error) return false;
+    const group = this.objectGroups.get(id);
+    if (!group?.visible) return false;
+    this.move = { id, preview, pointerId: null, anchor: null, origin: { ...object.placement }, moved: false };
+    const damping = this.controls.enableDamping;
+    this.controls.enableDamping = false;
+    this.controls.update();
+    this.controls.enableDamping = damping;
+    this.controls.enabled = false;
+    this.renderer.domElement.style.cursor = "grab";
+    this.movePanel.hidden = false;
+    this.container.parentElement!.classList.add("radiator-moving");
+    this.movePanel.querySelector("strong")!.textContent = `Премести · Радиатор ${id.match(/radiator-(\d+)$/)?.[1] ?? "радиатор"}`;
+    this.renderMoveStatus();
+    this.resizeViewport();
+    this.cancelMoveButton.focus({ preventScroll: true });
+    return true;
+  }
+
+  cancelRadiatorMove(restoreFocus = true): void {
+    const move = this.move;
+    this.move = null;
+    if (move && this.project) {
+      const original = this.project.room.objects.find((object) => object.id === move.id);
+      const group = this.objectGroups.get(move.id);
+      if (original && isRadiatorObject(original) && group) {
+        const transform = getRadiatorWorldTransform(this.project.room, original, WALL_THICKNESS / 2);
+        group.position.set(transform.x, transform.y, transform.z);
+      }
+      const canvas = this.renderer.domElement;
+      if (move.pointerId !== null) {
+        this.cancelledMovePointerId = move.pointerId;
+        if (canvas.hasPointerCapture(move.pointerId)) canvas.releasePointerCapture(move.pointerId);
+      }
+      this.applyObjectHighlights();
+      if (restoreFocus) {
+        document.querySelector<HTMLButtonElement>(`[data-radiator-action="move"][data-object-id="${CSS.escape(move.id)}"]`)?.focus({ preventScroll: true });
+      }
+    }
+    const wasMoving = !this.movePanel.hidden;
+    this.movePanel.hidden = true;
+    this.container.parentElement?.classList.remove("radiator-moving");
+    if (wasMoving) this.resizeViewport();
+    this.controls.enabled = true;
+    this.renderer.domElement.style.cursor = "";
+  }
+
+  private setPointerRay(event: PointerEvent): void {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    this.pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+  }
+
+  private getWallPoint(event: PointerEvent): WallPoint | null {
+    if (!this.move || !this.project) return null;
+    const object = this.move.preview.object;
+    const host = object.placement.hostSurfaceId;
+    if (!isWallId(host)) return null;
+    this.setPointerRay(event);
+    const transform = getRadiatorWorldTransform(this.project.room, object, WALL_THICKNESS / 2);
+    const side = host === "room-1.wall-left" || host === "room-1.wall-right";
+    const normal = side ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1);
+    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, new THREE.Vector3(transform.x, transform.y, transform.z));
+    const point = this.raycaster.ray.intersectPlane(plane, new THREE.Vector3());
+    if (!point) return null;
+    const bounds = getSurfaceLocalBounds(this.project.room, host);
+    return { uM: bounds.uSpanM / 2 + (side ? -point.z : point.x), vM: point.y };
+  }
+
+  private readonly handlePointerMove = (event: PointerEvent): void => {
+    if (!this.move) return;
+    event.stopImmediatePropagation();
+    if (event.pointerId !== this.move.pointerId || !this.move.anchor) return;
+    if (!this.moveOptions.canMoveRadiator?.()) { this.cancelRadiatorMove(); return; }
+    if (!this.move.moved && this.pointerDown.distanceTo(new THREE.Vector2(event.clientX, event.clientY)) <= 3) return;
+    const point = this.getWallPoint(event);
+    if (!point) return;
+    const uM = this.move.origin.uM + point.uM - this.move.anchor.uM;
+    const vM = this.move.origin.vM + point.vM - this.move.anchor.vM;
+    this.updateMovePreview({ uM, vM });
+    this.renderer.domElement.style.cursor = "grabbing";
+  };
+
+  private updateMovePreview(point: WallPoint): void {
+    if (!this.move || !this.project) return;
+    const preview = previewRadiatorMove(this.project, this.move.id, point, this.moveSnap.checked);
+    if (!preview) { this.cancelRadiatorMove(); return; }
+    this.move.preview = preview;
+    this.move.moved = Math.abs(preview.object.placement.uM - this.move.origin.uM) > 0.00005 || Math.abs(preview.object.placement.vM - this.move.origin.vM) > 0.00005;
+    const transform = getRadiatorWorldTransform(this.project.room, preview.object, WALL_THICKNESS / 2);
+    this.objectGroups.get(this.move.id)?.position.set(transform.x, transform.y, transform.z);
+    this.renderMoveStatus();
+  }
+
+  private renderMoveStatus(): void {
+    if (!this.move) return;
+    const { error, distances } = this.move.preview;
+    const cm = (value: number) => `${Number((value * 100).toFixed(2)).toLocaleString("bg-BG")} см`;
+    this.moveMetrics.textContent = `Отляво ${cm(distances.leftM)} · Отдясно ${cm(distances.rightM)} · От пода ${cm(distances.bottomM)}`;
+    this.moveMessage.textContent = error ? `${error} При отпускане се връща.` : "Влачи радиатора по стената. Отпусни за потвърждение.";
+    this.movePanel.dataset.state = error ? "invalid" : "valid";
+    const outline = this.objectOutlines.get(this.move.id);
+    if (outline) (outline.material as THREE.LineBasicMaterial).color.setHex(error ? 0xff7676 : 0xe8b84b);
+  }
+
+  // Touch can synthesize a click after release. Docking changes layout, so that
+  // click must not activate whichever toolbar control moves under the finger.
+  private readonly handleMoveClick = (event: MouseEvent): void => {
+    const click = this.moveReleaseClick;
+    if (!click || event.detail === 0 || performance.now() > click.expires) return;
+    if (Math.abs(event.clientX - click.x) > 3 || Math.abs(event.clientY - click.y) > 3) return;
+    this.moveReleaseClick = null;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+
+  private readonly handleCancelledMoveRelease = (event: PointerEvent): void => {
+    if (this.move || event.pointerId !== this.cancelledMovePointerId) return;
+    this.cancelledMovePointerId = null;
+    this.moveReleaseClick = { x: event.clientX, y: event.clientY, expires: performance.now() + 500 };
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+
+  private readonly handlePointerCancel = (): void => {
+    if (this.move && this.move.pointerId !== null) this.cancelRadiatorMove();
+  };
+  private readonly handleMoveKey = (event: KeyboardEvent): void => {
+    if (event.key === "Escape" && this.move) { event.preventDefault(); this.cancelRadiatorMove(); }
+  };
+  private readonly handleMoveBlur = (): void => { this.cancelRadiatorMove(false); };
+
   private applyShowcaseFrame(
     width = Math.max(1, this.container.clientWidth),
     height = Math.max(1, this.container.clientHeight),
@@ -866,6 +1113,11 @@ export class RoomViewer {
   }
 
   private readonly resize = (): void => {
+    this.cancelRadiatorMove(false);
+    this.resizeViewport();
+  };
+
+  private resizeViewport(): void {
     const width = Math.max(1, this.container.clientWidth);
     const height = Math.max(1, this.container.clientHeight);
     this.camera.aspect = width / height;
@@ -875,11 +1127,11 @@ export class RoomViewer {
     if (this.showcaseFrameActive && this.project) {
       this.applyShowcaseFrame(width, height);
     }
-  };
+  }
 
   private animate = (): void => {
     this.animationFrame = requestAnimationFrame(this.animate);
-    this.controls.update();
+    if (!this.move) this.controls.update();
     if (this.autoCutaway) {
       this.updateAutoCutaway();
       this.updateVisibility();

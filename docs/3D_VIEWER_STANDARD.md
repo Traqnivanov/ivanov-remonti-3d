@@ -333,3 +333,17 @@ Allowed client viewer/session changes:
 These actions must not write geometry, service scope, quantity or price.
 
 If an action changes the actual project, it belongs to Work Mode.
+
+## 19. P3.6c — approved precise Radiator movement
+
+Owner-approved bounded interaction (03.12.2026):
+- Work explicitly starts “Премести” for an unlocked Radiator. Navigation and object dragging must not compete for the same gesture.
+- Drag changes position only within the existing host wall. Changing host uses the existing authoring control.
+- Show live distances from radiator edges to both wall ends and floor, with optional 1 cm grid. Numeric entry remains the accessible precision alternative.
+- Transient movement is Viewer Session State. It does not dirty/save/change Project State, quantities/prices or history until a valid release.
+- A valid completed gesture creates exactly one canonical edit/Undo step. A no-op creates none.
+- Reject out-of-bounds/opening/radiator overlaps with a visible reason. Invalid release restores the original position.
+- Cancel/Escape/pointer cancellation/interrupted context discard the preview. Save, history navigation, project switch and Client Preview must not persist a half-finished move.
+- Locked objects cannot move. Client/Preview may inspect but cannot start or commit authoring movement.
+- Measurement controls must not obscure the object; mobile touch, focus, clipping and desktop consistency require rendered verification.
+- No new object/service catalog, radiator pricing, P3.7, DB or Mobile Work redesign is part of this slice.

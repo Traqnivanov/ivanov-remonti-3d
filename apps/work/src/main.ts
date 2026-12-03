@@ -305,6 +305,7 @@ let expandedOperationId: string | null = null;
 let expandedOpeningId: string | null = null;
 let selectedOpeningId: string | null = null;
 let expandedRadiatorId: SceneObjectId | null = null;
+let radiatorMoveRevision: number | null = null;
 let fullScopeExpandedInContext = false;
 let desktopRightPane: "services" | "scope" | "price" = "services";
 const desktopWorkbenchMedia = window.matchMedia("(min-width: 981px)");
@@ -564,6 +565,19 @@ const viewer = new RoomViewer({
   container: viewerHost,
   onEntitySelect: handleModelEntitySelect,
   onOpeningSelect: handleOpeningSelect,
+  canMoveRadiator: () => currentCapabilities().canAuthorProject &&
+    projectSession?.saveState !== "saving" && projectSession?.saveState !== "conflict",
+  onRadiatorMoveCommit: (id, point) => {
+    if (!currentCapabilities().canAuthorProject ||
+        radiatorMoveRevision !== getCurrentProjectRevision(projectHistory) ||
+        projectSession?.saveState === "saving" || projectSession?.saveState === "conflict") return;
+    radiatorMoveRevision = null;
+    const object = project.room.objects.find((item) => item.id === id);
+    if (!object || object.locked ||
+        (object.placement.uM === point.uM && object.placement.vM === point.vM)) return;
+    applyRadiatorMutation(updateRadiatorGeometry(project, id, point));
+  },
+  onRadiatorMoveRejected: (message) => setObjectStatus(message, "error"),
 });
 activeViewer = viewer;
 
@@ -1184,6 +1198,8 @@ function syncProjectBar(): void {
 }
 
 async function openProjectChooser(): Promise<void> {
+  viewer.cancelRadiatorMove(false);
+  radiatorMoveRevision = null;
   if (!projectRepository || !projectSession) return;
 
   await openProjectsDialog({
@@ -1215,6 +1231,8 @@ async function confirmDiscardIfNeeded(): Promise<boolean> {
 }
 
 function commitCanonicalProject(nextProject: ProjectState): void {
+  viewer.cancelRadiatorMove(false);
+  radiatorMoveRevision = null;
   projectHistory = commitProjectState(projectHistory, nextProject);
   project = getCurrentProjectState(projectHistory);
 
@@ -1285,6 +1303,8 @@ function renderCanonicalProjectState(): void {
 }
 
 async function saveCurrentProject(): Promise<void> {
+  viewer.cancelRadiatorMove(false);
+  radiatorMoveRevision = null;
   if (!projectRepository || !projectSession) return;
 
   let saveStarted = false;
@@ -1349,6 +1369,8 @@ async function reloadLatestProject(): Promise<void> {
 function setPreviewMode(enabled: boolean): void {
   if (!enabled && !currentCapabilities().canReturnToWork) return;
 
+  viewer.cancelRadiatorMove(false);
+  radiatorMoveRevision = null;
   previewMode = enabled;
   if (previewMode) {
     selectedOpeningId = null;
@@ -1748,7 +1770,29 @@ function renderRadiatorEditor(): void {
       applyRadiatorMutation(removeRadiator(project, radiator.id));
     });
 
-    tools.append(lockButton, duplicateButton, removeButton);
+    const moveButton = document.createElement("button");
+    moveButton.type = "button";
+    moveButton.dataset.radiatorAction = "move";
+    moveButton.dataset.objectId = radiator.id;
+    moveButton.textContent = "Премести";
+    moveButton.disabled = radiator.locked;
+    moveButton.addEventListener("click", () => {
+      if (!currentCapabilities().canAuthorProject || radiator.locked) return;
+      selectedOpeningId = null;
+      offerInteraction = selectModelEntity(project, radiator.id);
+      expandedRadiatorId = radiator.id;
+      renderRadiatorEditor();
+      syncViewerFocus();
+      renderOffer();
+      radiatorMoveRevision = getCurrentProjectRevision(projectHistory);
+      if (!viewer.beginRadiatorMove(radiator.id)) {
+        setObjectStatus("Радиаторът трябва да е видим и отключен. Покажи стената или завърти изгледа към нея.", "error");
+        return;
+      }
+      setObjectStatus("", "idle");
+      document.querySelector(".viewer-wrap")?.scrollIntoView({ block: "start" });
+    });
+    tools.append(moveButton, lockButton, duplicateButton, removeButton);
     body.append(tools);
 
     const grid = document.createElement("div");
@@ -2590,6 +2634,8 @@ function operationErrorMessage(error: unknown): string {
 }
 
 function syncViewerFocus(): void {
+  viewer.cancelRadiatorMove(false);
+  radiatorMoveRevision = null;
   if (
     selectedOpeningId &&
     (offerInteraction.selectedEntity || offerInteraction.selectedServiceId)
