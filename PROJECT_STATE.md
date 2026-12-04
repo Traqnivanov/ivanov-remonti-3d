@@ -2,7 +2,7 @@
 
 **Role:** single official current-state document.  
 **Start here first:** `START_HERE.md`  
-**Current Work Issue:** none. Issue #38 — P3.6c precise Radiator movement — **CLOSED / MERGED**.
+**Current Work Issue:** #40 — Complete-room gap audit — **AUDIT COMPLETE / OWNER PRIORITY DECISION**.
 
 This file answers only: **where the project is now, what is active, what can affect the next work, and what is NEXT.**  
 Detailed execution history belongs to Git, merged PRs and closed Issues.
@@ -17,6 +17,7 @@ Detailed execution history belongs to Git, merged PRs and closed Issues.
 - P3.6b merged via PR #37; P3.6a via #35; P3.5a+b and Desktop D1 via #33.
 - Stable branch: `main`; no active implementation branch/PR.
 - Issues #36 and #38 are closed. P3.6d has not started.
+- Active work is the goal/gap audit in #40. No implementation PR is active.
 
 Every new chat must verify actual branch / HEAD / PR / Issue state before changing anything.
 
@@ -230,10 +231,25 @@ Implemented and verified: 21 files / 208 tests, typecheck/build; full repository
 Pre-merge head `9bad0bd56db3e198e61659cc50c28537e075e56f`; exact-head CI `47199516774`: SUCCESS. Artifact `15771982090`. Real physical Owner-device validation is not claimed.
 No new objects/services/pricing, P3.7, Mobile Work redesign, DB/Supabase, production or client diary work.
 
-## 9. NEXT EXACT STEP
+## 9. CURRENT WORK — complete-room goal/gap audit
 
-**Audit the planned P3.6d scope/dependencies and present a bounded proposal with Criteria/Uniqueness Check for Owner decision.**
+On 04.12.2026 Owner questioned the prolonged Radiator focus and authorized a goal/gap audit.
+Audit of main `0d093437ca7925c731c7666375c1ecdc2a5199c2` is complete; findings/proposal/Criteria Check are in Issue #40.
+This is audit authorization, not approval of a new implementation sequence.
 
-P3.6c is merged and closed. Do not repeat its merge gate or restart accepted work.
-P3.6d implementation requires its separate Owner-approved product checkpoint; PR #39 merge does not authorize it automatically.
-Do not start P3.7, expand service/pricing families, redesign Mobile Work or change Supabase/DB/production.
+Material findings:
+- Client model→offer selection exists, but exact per-place quantity/value context is only exposed by the Work panel.
+- Paint is currently highlight-only; persisted selected colors/finishes are absent.
+- direct Client is a proof fixture; real Published Revision/Link/PIN delivery is not implemented.
+- room completion still needs bounded finishes/core content, not indiscriminate object/catalog expansion.
+
+Recommendation awaiting Owner decision: prioritize a read-only Client “this place in the offer” context using existing entity breakdown/links, then separately approve color/result and complete-room acceptance blocks. Keep protected publishing as a later explicit delivery gate.
+Radiator P3.6c stays closed; no further Radiator polishing is proposed.
+
+## 10. NEXT EXACT STEP
+
+**Present Issue #40 audit and obtain Owner decision on the bounded Client exact-place context and its priority before further object implementation.**
+
+Do not mechanically resume the earlier P3.6d NEXT. Do not silently substitute the proposed sequence for the active approved roadmap.
+No Client-context/P3.6d/P3.7 implementation is authorized by the audit alone.
+Do not modify Supabase/DB/production or the client diary. No product code changed in this audit.
