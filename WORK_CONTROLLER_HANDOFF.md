@@ -318,20 +318,26 @@ P3.4 is **CLOSED**.
 - 208 tests, typecheck/build and full browser acceptance PASS. Six dedicated mobile-first/desktop screenshots inspected; artifact `15771982090`.
 - Work-only explicit Radiator drag on the existing wall, live distances, optional 1 cm grid, safe temporary preview, one Undo per valid release and cancellation are merged. Client remains read-only.
 - No real physical Owner-device acceptance is claimed.
-- Issues #36 and #38 are closed. No active Current Work Issue or implementation PR.
+- Issues #36 and #38 are closed. Current Work Issue #40 is a completed goal/gap audit awaiting Owner priority decision; no implementation PR.
 - P3.6d has not started.
 
-## 10. CURRENT NEXT — P3.6d decision checkpoint
+## 10. CURRENT NEXT — complete-room value / Owner priority decision
 
-Audit the planned P3.6d scope/dependencies and present a bounded proposal with Criteria/Uniqueness Check for Owner decision.
-Do not reopen P3.6c or repeat the completed merge gate.
-No P3.6d implementation is authorized automatically by PR #39 merge.
+On 04.12.2026 Owner questioned prolonged Radiator work and authorized a goal/gap audit. Audit is complete in Issue #40.
+Findings: Client exact-place quantity/value context is incomplete although the Work breakdown helper exists; Paint has no persisted color/result flow; direct Client is a proof fixture rather than protected published delivery.
+Present the bounded proposal: read-only Client “this place in the offer” context using existing links/quantity-price breakdown, before further object work.
+Owner has not yet approved this priority/implementation. Colors/result, complete-room completion and protected delivery remain separately gated.
+
+Do not mechanically resume the older P3.6d NEXT or silently change the approved roadmap.
+Do not reopen Radiator. P3.6c remains merged/closed.
 
 ## 11. AUTHORITY / GUARDRAILS
 
-Owner authorized PR #39 merge on 03.12.2026; this authorization has been fulfilled.
-No P3.6d implementation, new objects/service catalog/pricing, P3.7, Mobile Work redesign, production or Supabase/DB changes without their applicable approval.
+Current authorization covers audit and concrete proposals, not new implementation or production.
+No Client-context/P3.6d/P3.7 implementation without the applicable Owner decision.
+No new services/pricing, Mobile Work redesign, Supabase/DB or production changes.
 The client diary belongs to another chat and is outside this Work Controller scope.
+No product code changed in this audit.
 
 ## 12. OWNER CRITERIA — ALWAYS APPLY
 
