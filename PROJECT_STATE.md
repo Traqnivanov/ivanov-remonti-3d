@@ -2,7 +2,7 @@
 
 **Role:** single official current-state document.  
 **Start here first:** `START_HERE.md`  
-**Current Work Issue:** #40 — Client exact-place offer context — **OWNER-APPROVED / IMPLEMENTED / VERIFICATION / NOT MERGED**.
+**Current Work Issue:** none. Issue #40 — Client exact-place offer context — **CLOSED / MERGED**.
 
 This file answers only: **where the project is now, what is active, what can affect the next work, and what is NEXT.**  
 Detailed execution history belongs to Git, merged PRs and closed Issues.
@@ -13,11 +13,11 @@ Detailed execution history belongs to Git, merged PRs and closed Issues.
 
 - Repo: `Traqnivanov/ivanov-remonti-3d`
 - Stable branch: `main`
-- Latest merged product checkpoint: **P3.6c / PR #39**, merge `a725ba81145291e90a11b58c9ab10b834225f2a2` (03.12.2026), explicitly authorized by Owner.
-- P3.6b merged via PR #37; P3.6a via #35; P3.5a+b and Desktop D1 via #33.
+- Latest merged product checkpoint: **Client exact-place offer context / PR #41**, merge `5a28960a0703014162d8b77cc410d882d9e9b649` (04.12.2026), explicitly authorized by Owner.
+- P3.6c merged via #39; P3.6b via #37; P3.6a via #35; P3.5a+b and Desktop D1 via #33.
 - Stable branch: `main`; no active implementation branch/PR.
-- Issues #36 and #38 are closed. P3.6d has not started.
-- Active work: `feat/client-place-offer-context`, based on `8dbe01401e8ab543faf19e2fe3cb7e8ef0c8b20c`; exact PR/head/evidence belong in #40.
+- Issues #36, #38 and #40 are closed. P3.6d has not started.
+- Owner’s complete-room priority replaces mechanical continuation of object sub-steps; colors/result remain the next proposal, not authorized implementation.
 
 Every new chat must verify actual branch / HEAD / PR / Issue state before changing anything.
 
@@ -231,9 +231,10 @@ Implemented and verified: 21 files / 208 tests, typecheck/build; full repository
 Pre-merge head `9bad0bd56db3e198e61659cc50c28537e075e56f`; exact-head CI `47199516774`: SUCCESS. Artifact `15771982090`. Real physical Owner-device validation is not claimed.
 No new objects/services/pricing, P3.7, Mobile Work redesign, DB/Supabase, production or client diary work.
 
-## 9. CURRENT WORK — Client exact-place offer context
+## 9. Latest closed checkpoint — Client exact-place offer context
 
-Owner approved this bounded block and its priority on 04.12.2026 (“Да” in response to “Тази стена в офертата”). The audit findings remain in Issue #40.
+Owner approved this bounded block and its priority, then explicitly authorized PR #41 merge on 04.12.2026.
+**MERGED / CLOSED** as `5a28960a0703014162d8b77cc410d882d9e9b649`. Closed Issue #40 retains audit, Criteria Check and verification evidence.
 This replaces the pending audit-decision NEXT and puts this client-value block before further unstarted object work. It does not authorize all proposed colors/assets/publishing phases.
 
 Implemented scope:
@@ -244,12 +245,13 @@ Implemented scope:
 - no canonical Project State, quantity/price truth, Save/history or permissions change;
 - Work→Preview and direct Client share the read-only component. Real published delivery remains unimplemented.
 
-Verification/evidence and exact candidate are recorded in #40 / its PR. Do not treat implementation approval as merge or final verification.
+Approved head `3ae2024ecd18d90b205a85380e24f167593d0d52`; exact-head CI `47406063813`: SUCCESS. 22 files / 212 tests, typecheck/build and full browser acceptance PASS. Four dedicated mobile-first/desktop context/empty screenshots inspected; artifact `15879713374`. No physical Owner-device acceptance claimed.
 Radiator P3.6c remains merged/closed. No new services, materials, object manipulation, DB/Supabase, production or client diary work.
 
 ## 10. NEXT EXACT STEP
 
-**Complete/verify the exact Client-context candidate’s technical + mobile-first rendered/touch + desktop/full regression checks, then present it for explicit Owner merge approval.**
+**Present a bounded Paint color/result proposal tied to the existing service and exact surfaces, with Criteria/Uniqueness Check and clear acceptance conditions, for Owner decision.**
 
-Use the latest evidence in Issue #40; do not restart already verified work.
-Do not mechanically resume P3.6d or start P3.7. Colors/result and other proposed stages require their own product checkpoint.
+Continue toward one useful complete room. Do not reopen Radiator or mechanically resume P3.6d.
+Color/result implementation, larger assets/catalogs and protected publishing each require their own approved checkpoint. Do not start the entire P3.7 automatically.
+No Supabase/DB/production or client diary changes are authorized by PR #41 merge.
