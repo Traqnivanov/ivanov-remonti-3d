@@ -309,31 +309,29 @@ P3.4 is **CLOSED**.
 
 ---
 
-## 9. CURRENT STATE — P3.6c merged / closed
+## 9. CURRENT STATE — Client exact-place context merged / closed
 
 - Stable baseline: `main`.
-- P3.5a+b + Desktop D1 merged via PR #33; P3.6a via #35; P3.6b via #37; **P3.6c via PR #39**.
-- P3.6c merge `a725ba81145291e90a11b58c9ab10b834225f2a2` (03.12.2026), explicitly authorized by Owner.
-- Approved head `9bad0bd56db3e198e61659cc50c28537e075e56f`; exact-head CI `47199516774` SUCCESS.
-- 208 tests, typecheck/build and full browser acceptance PASS. Six dedicated mobile-first/desktop screenshots inspected; artifact `15771982090`.
-- Work-only explicit Radiator drag on the existing wall, live distances, optional 1 cm grid, safe temporary preview, one Undo per valid release and cancellation are merged. Client remains read-only.
-- No real physical Owner-device acceptance is claimed.
-- Issues #36 and #38 are closed. Current Work Issue #40 now implements the Owner-approved Client exact-place context; branch `feat/client-place-offer-context`.
+- Latest merged block: Client exact-place offer context / PR #41, merge `5a28960a0703014162d8b77cc410d882d9e9b649` (04.12.2026), explicitly authorized by Owner.
+- P3.6a/b/c are merged via PRs #35/#37/#39; Radiator remains closed.
+- Approved head `3ae2024ecd18d90b205a85380e24f167593d0d52`; exact-head CI `47406063813` SUCCESS.
+- 212 tests, typecheck/build and full browser acceptance PASS; four dedicated mobile-first/desktop screenshots inspected, artifact `15879713374`.
+- Client can inspect each selected place’s included services, local quantity/entered EUR price/value and Info without losing place selection. Whole-offer truth remains separate and unchanged.
+- Missing/zero prices and empty/model-only places handled read-only; Work→Preview/direct Client share the component.
+- Direct Client remains a proof fixture, not protected published delivery. No physical Owner-device acceptance claimed.
+- Issues #36/#38/#40 closed. No active Current Work Issue or implementation PR.
 - P3.6d has not started.
 
-## 10. CURRENT NEXT — Client exact-place offer context verification
+## 10. CURRENT NEXT — Paint color/result decision checkpoint
 
-Owner approved “Тази стена в офертата” and its priority on 04.12.2026. The earlier audit decision gate is superseded for this block only.
-Implemented: read-only local quantities/entered EUR prices/amounts for included services at a selected place, contextual Info retaining selection, whole-offer separation, empty/missing-price/zero handling and return to whole view.
-Complete/verify mobile-first touch/readability/focus/overflow, desktop, Work→Preview/direct Client, unchanged canonical state/totals and full regression. Exact head/PR/evidence live in #40.
-Then stop for explicit Owner merge approval. Do not restart verified work.
-The broader audit suggestions (colors/result, room contents, protected delivery) remain separately gated.
+Present a bounded proposal for persisted chosen Paint color/result on the existing exact surfaces, with Criteria/Uniqueness Check and acceptance conditions, for Owner decision.
+Keep the goal of one useful complete room. Do not reopen Radiator or mechanically resume old object sub-steps.
+Colors/result, room contents and protected delivery remain separately gated. No automatic broad P3.7/catalog implementation.
 
 ## 11. AUTHORITY / GUARDRAILS
 
-Owner approved implementation and work-branch upload of this Client-context block; no merge or production authorization.
-Do not reopen Radiator or mechanically resume P3.6d/P3.7.
-No new services/pricing, materials, object manipulation, Mobile Work redesign, Supabase/DB or production changes.
+Owner authorized PR #41 merge on 04.12.2026; this authorization has been fulfilled.
+No further implementation, Supabase/DB or production changes are authorized by that merge.
 The client diary belongs to another chat and is outside this Work Controller scope.
 
 ## 12. OWNER CRITERIA — ALWAYS APPLY
