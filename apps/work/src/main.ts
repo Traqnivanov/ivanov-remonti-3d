@@ -51,6 +51,7 @@ import {
   type QuantityUnit,
 } from "./calculation";
 import { RoomViewer } from "./viewer";
+import { getClientPlaceContext, renderClientPlaceContext } from "./client-place-context";
 import { renderM2Schema } from "./m2-schema";
 import { summarizeRoomGeometry } from "./geometry";
 import { getModeCapabilities, type AppEntry } from "./capabilities";
@@ -515,6 +516,8 @@ app.innerHTML = `
 
         <div class="d13-pane d13-price-pane active-for-client" data-d13-pane="price">
           <h2 class="smart-offer-heading">Smart Offer</h2>
+          <section id="clientPlaceContext" class="client-place-context" hidden></section>
+          <h3 id="wholeOfferLabel" class="whole-offer-label" hidden>Цялата оферта</h3>
           <div id="offerRows"></div>
 
           <section class="offer-summary" id="offerSummarySection">
@@ -526,7 +529,7 @@ app.innerHTML = `
           </section>
 
           <section class="section" id="offerDetailsSection">
-            <div class="section-title">Оферта</div>
+            <div class="section-title" id="offerDetailsTitle">Оферта</div>
             <div class="kpi"><span>Количество</span><strong id="quantityKpi">—</strong></div>
             <div class="kpi price-kpi">
               <span id="unitPriceLabel">Ед. цена</span>
@@ -2705,6 +2708,38 @@ function renderOffer(
   priceInputRaw?: string,
 ): void {
   renderD14ModelContext(sourceProject);
+  const placeHost = mustGet<HTMLElement>("clientPlaceContext");
+  const placeContext = !currentCapabilities().canAuthorProject && offerInteraction.selectedEntity
+    ? getClientPlaceContext(sourceProject, offerInteraction.selectedEntity) : null;
+  placeHost.hidden = placeContext === null;
+  mustGet("wholeOfferLabel").hidden = placeContext === null;
+  if (placeContext) {
+    renderClientPlaceContext(placeHost, placeContext, offerInteraction, {
+      formatNumber, formatMoney, formatUnit: formatQuantityUnit,
+      onSelectService: (id) => {
+        if (!offerInteraction.selectedEntity) return;
+        offerInteraction = selectModelEntityService(project, offerInteraction.selectedEntity, id);
+        syncViewerFocus();
+        renderOffer();
+        placeHost.querySelector<HTMLButtonElement>(`[data-place-service-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+      },
+      onExit: () => {
+        offerInteraction = showWholeResult();
+        syncViewerFocus();
+        renderOffer();
+        const heading = document.querySelector<HTMLElement>(".smart-offer-heading");
+        if (heading) {
+          heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+          heading.scrollIntoView({ block: "start" });
+        }
+      },
+    });
+  } else {
+    placeHost.replaceChildren();
+    delete placeHost.dataset.entityId;
+  }
+  mustGet("offerDetailsTitle").textContent = currentCapabilities().canAuthorProject ? "Оферта" : "За цялата услуга";
   const summary = calculateDynamicOfferSummary(sourceProject);
   const lines = summary.lines;
   const focusedIds = new Set(
@@ -2790,7 +2825,7 @@ function renderOffer(
   }
 
   details.hidden = false;
-  infoCard.hidden = false;
+  infoCard.hidden = placeContext !== null;
 
   const unitLabel = formatQuantityUnit(detailLine.quantity.unit);
   mustGet("quantityKpi").textContent =

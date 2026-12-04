@@ -521,3 +521,11 @@ Owner chooses per offer:
 Detailed access, payload-minimization, source-protection and IP-protection rules are defined in:
 
 `docs/CLIENT_DELIVERY_SECURITY_CONTRACT.md`.
+
+## 18. Client exact-place offer context — approved 04.12.2026
+
+The Client may tap an existing wall/floor/ceiling/model entity and inspect included linked offer lines for that exact place. Show human entity label, local quantity, the offer’s entered EUR unit price and local amount via the existing canonical entity breakdown calculation.
+Local explanatory values are not new billable rows and do not replace/recalculate whole-service or whole-offer truth. Label the whole offer separately. Do not derive canonical totals by summing rounded display shares.
+Selecting a local service/Info preserves the selected place. Provide an explicit return to the whole offer. Preserve blank versus zero price and clear no-included-service/model-only states without inventing scope or charges.
+These are Viewer Session State actions: no project edits, dirty/history/save writes, material/quantity/price changes or Work mutation capabilities. Work→Preview and direct Client reuse the same read-only component. Existing direct Client remains a proof fixture, not published client delivery.
+This bounded block takes priority over further unstarted object editing. It does not authorize colors/assets/publishing or a broader catalog.

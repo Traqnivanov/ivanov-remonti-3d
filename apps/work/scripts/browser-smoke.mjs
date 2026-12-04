@@ -3019,6 +3019,103 @@ async function runP36cRadiatorMoveSmoke(mobile) {
   } finally { session.close(); }
 }
 
+async function tapClientWorldPoint(session, mobile, x, y, z) {
+  await evaluate(session,'document.querySelector(".viewer-wrap").scrollIntoView({block:"start"})');
+  await waitForNextPaint(session);
+  const point = await evaluate(session, `(async()=>{
+    const THREE=await import('/node_modules/three/build/three.module.js');
+    const {calculateShowcaseFrame}=await import('/src/viewer-framing.ts');
+    const {createOpeningProofProject}=await import('/src/domain.ts');
+    const r=document.querySelector('#viewer canvas').getBoundingClientRect();
+    const f=calculateShowcaseFrame(createOpeningProofProject().room,{width:r.width,height:r.height});
+    const camera=new THREE.PerspectiveCamera(45,r.width/r.height,0.01,100);
+    camera.position.set(f.camera.x,f.camera.y,f.camera.z);camera.lookAt(f.target.x,f.target.y,f.target.z);camera.updateMatrixWorld();
+    const p=new THREE.Vector3(${x},${y},${z}).project(camera);
+    return {x:r.left+(p.x+1)*r.width/2,y:r.top+(1-p.y)*r.height/2};
+  })()`);
+  if (mobile) {
+    await session.call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...point,id:1}]});
+    await session.call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  } else {
+    await session.call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});
+    await session.call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1});
+  }
+  await waitForNextPaint(session);
+}
+
+async function runClientPlaceSmoke(mobile) {
+  const session=await createSession({mobile});
+  const label=mobile?'mobile':'desktop';
+  try {
+    if (!mobile) await session.call('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+    await authorizeQaWork(session);
+    await startD15AcceptanceProject(session);
+    await evaluate(session,`(async()=>{
+      const op=await import('/src/operation-authoring.ts');
+      const main=await import('/src/main.ts');
+      const {createProjectSession}=await import('/src/project-session.ts');
+      const record=window.__d15Records.get('qa-d15-primary');
+      let p=record.project;
+      p.serviceAssignments=p.serviceAssignments.map(a=>({...a,included:a.id==='assignment-fine-putty-1',unitPriceEur:5}));
+      p=op.addOperationAssignment(p,op.primerOperation);
+      p.serviceAssignments.find(a=>a.id===op.primerOperation.assignmentId).unitPriceEur=0;
+      p=op.addOperationAssignment(p,op.paintOperation);
+      p=op.addOperationAssignment(p,op.gypsumPuttyOperation);
+      p.serviceAssignments.find(a=>a.id===op.gypsumPuttyOperation.assignmentId).included=false;
+      record.project=p;
+      window.__placeOriginal=JSON.stringify(p);
+      const opened=await window.__d15Repository.open(record.id);
+      main.startSmartOfferApp({appEntry:'work',project:opened.project,session:createProjectSession(opened),repository:window.__d15Repository});
+    })()`);
+    await waitForNextPaint(session);
+    await assertEval(session,'document.querySelector("#clientPlaceContext").hidden','Place: client context leaked into Work');
+    await evaluate(session,'document.querySelector("#previewModeBtn").click()');
+    await waitForNextPaint(session);
+    const total=await evaluate(session,'document.querySelector("#offerTotalStatus").textContent');
+    await tapClientWorldPoint(session,mobile,0,1.3,-2.36);
+    await assertEval(session, `(() => {
+      const c=document.querySelector('#clientPlaceContext');
+      return !c.hidden && c.dataset.entityId==='room-1.wall-back' && c.querySelectorAll('[data-place-service-id]').length===3 &&
+      c.querySelector('[data-place-service-id="assignment-fine-putty-1"]').textContent.includes('54,60 €') &&
+      c.querySelector('[data-place-service-id="assignment-primer-1"]').textContent.includes('0,00 €') &&
+      c.querySelector('[data-place-service-id="assignment-paint-1"]').textContent.includes('Цена не е въведена') &&
+      !c.querySelector('[data-place-service-id="assignment-gypsum-putty-1"]');
+    })()`, 'Place: back-wall local values/inclusion/zero/missing price are wrong');
+    await evaluate(session,'document.querySelector("[data-place-service-id=assignment-fine-putty-1]").click()');
+    await assertEval(session,'document.querySelector("#clientPlaceContext").dataset.entityId === "room-1.wall-back" && document.querySelector("[data-place-info=assignment-fine-putty-1]") && document.querySelector("[data-place-service-id=assignment-fine-putty-1]").getAttribute("aria-pressed") === "true" && document.activeElement?.dataset.placeServiceId === "assignment-fine-putty-1" && document.querySelector("#offerDetailsTitle").textContent === "За цялата услуга"', 'Place: Info lost place or keyboard focus/whole-service label');
+    await evaluate(session,'document.querySelector("#clientPlaceContext").scrollIntoView({block:"start"})');
+    await waitForNextPaint(session);
+    const layout=await evaluate(session,`(()=>{
+      const c=document.querySelector('#clientPlaceContext');
+      const controls=[...c.querySelectorAll('button')].map(e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,height:r.height,font:parseFloat(getComputedStyle(e).fontSize)};});
+      return {width:innerWidth,contentWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,controls};
+    })()`);
+    console.log('Client place '+label+' layout',JSON.stringify(layout));
+    if (layout.scrollWidth>layout.width+1 || layout.controls.some(r=>r.left<0 || r.right>layout.width+1 || r.height<44)) throw new Error('Place: controls clip or are too small');
+    await saveScreenshot(session,`/tmp/client-place-${label}.png`);
+    await tapClientWorldPoint(session,mobile,-2.06,1.3,0);
+    await assertEval(session,'document.querySelector("#clientPlaceContext").dataset.entityId === "room-1.wall-left" && document.querySelector("[data-place-service-id=assignment-fine-putty-1]").textContent.includes("62,40 €")', 'Place: second wall reused the first wall quantity/price');
+    await assertEval(session,`document.querySelector('#offerTotalStatus').textContent===${JSON.stringify(total)}`, 'Place: selecting a wall changed whole-offer totals');
+    await tapClientWorldPoint(session,mobile,0,0.01,0);
+    await assertEval(session,'document.querySelector("#clientPlaceContext").dataset.entityId === "room-1.floor" && document.querySelector("[data-place-empty]") && document.querySelectorAll("[data-place-service-id]").length===0', 'Place: no-service floor invented a quote row');
+    await evaluate(session,'document.querySelector("#clientPlaceContext").scrollIntoView({block:"start"})');
+    await saveScreenshot(session,`/tmp/client-place-${label}-empty.png`);
+    await evaluate(session,'document.querySelector("[data-place-exit]").click()');
+    await assertEval(session,'document.querySelector("#clientPlaceContext").hidden && document.querySelector("#wholeOfferLabel").hidden && document.activeElement?.classList.contains("smart-offer-heading")', 'Place: whole-offer return left stale context or lost focus');
+    // Hidden Work price controls must not mutate the read-only preview.
+    await evaluate(session,'(()=>{const input=document.querySelector("#unitPriceInput");input.value="99";input.dispatchEvent(new Event("change",{bubbles:true}));})()');
+    await assertEval(session,`document.querySelector('#offerTotalStatus').textContent===${JSON.stringify(total)}`, 'Place: Client price control changed the quote');
+    await evaluate(session,'document.querySelector("#exitPreviewBtn").click()');
+    await assertEval(session,'document.querySelector("#clientPlaceContext").hidden && document.querySelector("#projectBarStatus").textContent.includes("Запазено") && window.__d15SaveCount===0 && JSON.stringify(window.__d15Records.get("qa-d15-primary").project)===window.__placeOriginal', 'Place: navigation dirtied or wrote canonical project state');
+    // Direct Client uses the same component without Work capabilities or repository.
+    await waitForApp(session,baseUrl+'/?preview=1');
+    await tapClientWorldPoint(session,mobile,0,1.3,-2.36);
+    await assertEval(session,'!document.querySelector("#clientPlaceContext").hidden && document.querySelector("#clientPlaceContext").dataset.entityId === "room-1.wall-back" && document.querySelector("#clientPlaceContext").textContent.includes("Цена не е въведена") && !document.querySelector("#projectBar") && !document.querySelector("#clientPlaceContext input")', 'Place: direct Client missing read-only context');
+    throwBrowserErrors(session);
+    console.log('Client place '+label+': PASS');
+  } finally {session.close();}
+}
+
 console.log("[smoke] login:start");
 await runLoginSmoke();
 console.log("[smoke] login:pass");
@@ -3038,6 +3135,10 @@ console.log("[smoke] p36c-mobile:start");
 await runP36cRadiatorMoveSmoke(true);
 console.log("[smoke] p36c-desktop:start");
 await runP36cRadiatorMoveSmoke(false);
+console.log("[smoke] client-place-mobile:start");
+await runClientPlaceSmoke(true);
+console.log("[smoke] client-place-desktop:start");
+await runClientPlaceSmoke(false);
 console.log("[smoke] direct-client:start");
 await runDirectClientSmoke();
 console.log("[smoke] direct-client:pass");

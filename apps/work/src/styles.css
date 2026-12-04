@@ -2261,3 +2261,38 @@ input[type="number"] {
 /* Reserve message space so validation never changes the drag projection/layout. */
 .radiator-move-panel p { min-height: 4.2em; }
 .radiator-move-metrics { min-height: 2.8em; }
+
+.client-place-context {
+  padding: 14px;
+  margin: 0 0 18px;
+  border: 1px solid #e8b84b;
+  border-radius: 12px;
+  background: #101c2c;
+  min-width: 0;
+}
+.client-place-context[hidden], .whole-offer-label[hidden] { display: none; }
+.client-place-context h3 { margin: 0 0 12px; font-size: 19px; color: #fff3ce; }
+.place-eyebrow { margin: 0 0 4px; color: #d3b373; font-size: 14px; }
+.place-service {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px;
+  margin: 8px 0;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.place-service[aria-pressed="true"] { border-color: #e8b84b; background: #1b2b40; }
+.place-service > strong { display: block; font-size: 16px; color: #fff3ce; }
+.place-service-metrics { display: grid; gap: 8px; margin-top: 10px; }
+.place-service-metrics > span { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.place-service-metrics > span > span { color: #b7c5d8; }
+.place-service-metrics b { text-align: right; min-width: 0; }
+.place-info { padding: 8px 4px; font-size: 15px; line-height: 1.5; }
+.place-info b { color: #e5c27c; }
+.place-info p { margin: 4px 0 12px; }
+.place-scope-note { font-size: 14px; line-height: 1.45; color: #b7c5d8; }
+.place-exit { min-height: 44px; width: 100%; white-space: normal; }
+.whole-offer-label { font-size: 17px; margin: 12px 0; }
