@@ -840,3 +840,9 @@ Owner explicitly authorized PR #37 merge, completed as `785a4fb661f88bdf3051afc7
 Owner then approved P3.6c: explicit Work movement of the existing Radiator on its current wall, live edge distances, optional 1 cm grid, temporary preview with validated release, one Undo per completed gesture and safe cancellation. Numeric controls remain; locked/Client states cannot author movement. Interaction contract is in `3D_VIEWER_STANDARD.md §19`; execution evidence belongs to Issue #38.
 
 Approval authorizes implementation/verification/work-branch upload only. No merge, production, Supabase/DB, new service/object catalog or P3.6d authorization.
+
+## 04.12.2026 — Owner prioritizes Client exact-place offer context
+
+Following the complete-room gap audit (#40), Owner explicitly approved “Тази стена в офертата”: read-only Client local services/quantity/entered EUR price/amount/Info at a selected place, clear whole-offer separation and return, preserving canonical state/totals and existing empty/blank/zero rules.
+This bounded priority adjustment supersedes the earlier immediate P3.6d proposal NEXT for the affected scope. Radiator P3.6c remains closed; other approved roadmap dependencies remain active. Broader colors/result, room contents and protected publishing proposals require separate checkpoints.
+Implementation/work-branch upload authorized, not merge/production/Supabase/DB. Contract: WORK_CLIENT_MODE_CONTRACT §18. Current evidence: Issue #40.

@@ -318,26 +318,23 @@ P3.4 is **CLOSED**.
 - 208 tests, typecheck/build and full browser acceptance PASS. Six dedicated mobile-first/desktop screenshots inspected; artifact `15771982090`.
 - Work-only explicit Radiator drag on the existing wall, live distances, optional 1 cm grid, safe temporary preview, one Undo per valid release and cancellation are merged. Client remains read-only.
 - No real physical Owner-device acceptance is claimed.
-- Issues #36 and #38 are closed. Current Work Issue #40 is a completed goal/gap audit awaiting Owner priority decision; no implementation PR.
+- Issues #36 and #38 are closed. Current Work Issue #40 now implements the Owner-approved Client exact-place context; branch `feat/client-place-offer-context`.
 - P3.6d has not started.
 
-## 10. CURRENT NEXT — complete-room value / Owner priority decision
+## 10. CURRENT NEXT — Client exact-place offer context verification
 
-On 04.12.2026 Owner questioned prolonged Radiator work and authorized a goal/gap audit. Audit is complete in Issue #40.
-Findings: Client exact-place quantity/value context is incomplete although the Work breakdown helper exists; Paint has no persisted color/result flow; direct Client is a proof fixture rather than protected published delivery.
-Present the bounded proposal: read-only Client “this place in the offer” context using existing links/quantity-price breakdown, before further object work.
-Owner has not yet approved this priority/implementation. Colors/result, complete-room completion and protected delivery remain separately gated.
-
-Do not mechanically resume the older P3.6d NEXT or silently change the approved roadmap.
-Do not reopen Radiator. P3.6c remains merged/closed.
+Owner approved “Тази стена в офертата” and its priority on 04.12.2026. The earlier audit decision gate is superseded for this block only.
+Implemented: read-only local quantities/entered EUR prices/amounts for included services at a selected place, contextual Info retaining selection, whole-offer separation, empty/missing-price/zero handling and return to whole view.
+Complete/verify mobile-first touch/readability/focus/overflow, desktop, Work→Preview/direct Client, unchanged canonical state/totals and full regression. Exact head/PR/evidence live in #40.
+Then stop for explicit Owner merge approval. Do not restart verified work.
+The broader audit suggestions (colors/result, room contents, protected delivery) remain separately gated.
 
 ## 11. AUTHORITY / GUARDRAILS
 
-Current authorization covers audit and concrete proposals, not new implementation or production.
-No Client-context/P3.6d/P3.7 implementation without the applicable Owner decision.
-No new services/pricing, Mobile Work redesign, Supabase/DB or production changes.
+Owner approved implementation and work-branch upload of this Client-context block; no merge or production authorization.
+Do not reopen Radiator or mechanically resume P3.6d/P3.7.
+No new services/pricing, materials, object manipulation, Mobile Work redesign, Supabase/DB or production changes.
 The client diary belongs to another chat and is outside this Work Controller scope.
-No product code changed in this audit.
 
 ## 12. OWNER CRITERIA — ALWAYS APPLY
 

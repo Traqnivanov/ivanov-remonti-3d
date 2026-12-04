@@ -2,7 +2,7 @@
 
 **Role:** single official current-state document.  
 **Start here first:** `START_HERE.md`  
-**Current Work Issue:** #40 — Complete-room gap audit — **AUDIT COMPLETE / OWNER PRIORITY DECISION**.
+**Current Work Issue:** #40 — Client exact-place offer context — **OWNER-APPROVED / IMPLEMENTED / VERIFICATION / NOT MERGED**.
 
 This file answers only: **where the project is now, what is active, what can affect the next work, and what is NEXT.**  
 Detailed execution history belongs to Git, merged PRs and closed Issues.
@@ -17,7 +17,7 @@ Detailed execution history belongs to Git, merged PRs and closed Issues.
 - P3.6b merged via PR #37; P3.6a via #35; P3.5a+b and Desktop D1 via #33.
 - Stable branch: `main`; no active implementation branch/PR.
 - Issues #36 and #38 are closed. P3.6d has not started.
-- Active work is the goal/gap audit in #40. No implementation PR is active.
+- Active work: `feat/client-place-offer-context`, based on `8dbe01401e8ab543faf19e2fe3cb7e8ef0c8b20c`; exact PR/head/evidence belong in #40.
 
 Every new chat must verify actual branch / HEAD / PR / Issue state before changing anything.
 
@@ -231,25 +231,25 @@ Implemented and verified: 21 files / 208 tests, typecheck/build; full repository
 Pre-merge head `9bad0bd56db3e198e61659cc50c28537e075e56f`; exact-head CI `47199516774`: SUCCESS. Artifact `15771982090`. Real physical Owner-device validation is not claimed.
 No new objects/services/pricing, P3.7, Mobile Work redesign, DB/Supabase, production or client diary work.
 
-## 9. CURRENT WORK — complete-room goal/gap audit
+## 9. CURRENT WORK — Client exact-place offer context
 
-On 04.12.2026 Owner questioned the prolonged Radiator focus and authorized a goal/gap audit.
-Audit of main `0d093437ca7925c731c7666375c1ecdc2a5199c2` is complete; findings/proposal/Criteria Check are in Issue #40.
-This is audit authorization, not approval of a new implementation sequence.
+Owner approved this bounded block and its priority on 04.12.2026 (“Да” in response to “Тази стена в офертата”). The audit findings remain in Issue #40.
+This replaces the pending audit-decision NEXT and puts this client-value block before further unstarted object work. It does not authorize all proposed colors/assets/publishing phases.
 
-Material findings:
-- Client model→offer selection exists, but exact per-place quantity/value context is only exposed by the Work panel.
-- Paint is currently highlight-only; persisted selected colors/finishes are absent.
-- direct Client is a proof fixture; real Published Revision/Link/PIN delivery is not implemented.
-- room completion still needs bounded finishes/core content, not indiscriminate object/catalog expansion.
+Implemented scope:
+- Client taps an existing place → included linked services, local quantity, entered EUR unit price and local value;
+- local values reuse canonical calculation; whole-offer rows/totals remain separately labeled;
+- service/Info selection retains the place; explicit return to the whole offer;
+- blank price differs from zero; empty/model-only place never invents a priced service;
+- no canonical Project State, quantity/price truth, Save/history or permissions change;
+- Work→Preview and direct Client share the read-only component. Real published delivery remains unimplemented.
 
-Recommendation awaiting Owner decision: prioritize a read-only Client “this place in the offer” context using existing entity breakdown/links, then separately approve color/result and complete-room acceptance blocks. Keep protected publishing as a later explicit delivery gate.
-Radiator P3.6c stays closed; no further Radiator polishing is proposed.
+Verification/evidence and exact candidate are recorded in #40 / its PR. Do not treat implementation approval as merge or final verification.
+Radiator P3.6c remains merged/closed. No new services, materials, object manipulation, DB/Supabase, production or client diary work.
 
 ## 10. NEXT EXACT STEP
 
-**Present Issue #40 audit and obtain Owner decision on the bounded Client exact-place context and its priority before further object implementation.**
+**Complete/verify the exact Client-context candidate’s technical + mobile-first rendered/touch + desktop/full regression checks, then present it for explicit Owner merge approval.**
 
-Do not mechanically resume the earlier P3.6d NEXT. Do not silently substitute the proposed sequence for the active approved roadmap.
-No Client-context/P3.6d/P3.7 implementation is authorized by the audit alone.
-Do not modify Supabase/DB/production or the client diary. No product code changed in this audit.
+Use the latest evidence in Issue #40; do not restart already verified work.
+Do not mechanically resume P3.6d or start P3.7. Colors/result and other proposed stages require their own product checkpoint.

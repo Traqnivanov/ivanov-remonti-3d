@@ -122,6 +122,10 @@ jobs:
             /tmp/p34b-empty-service-scope-mobile.png
             /tmp/p35a-wall-finishing-mobile.png
             /tmp/p35b-ceiling-scope-mobile.png
+            /tmp/client-place-mobile.png
+            /tmp/client-place-mobile-empty.png
+            /tmp/client-place-desktop.png
+            /tmp/client-place-desktop-empty.png
             /tmp/p36c-mobile-move.png
             /tmp/p36c-mobile-invalid.png
             /tmp/p36c-mobile-client.png
